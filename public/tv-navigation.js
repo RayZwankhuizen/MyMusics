@@ -8,7 +8,7 @@
   const path = location.pathname;
   const isRadio = path === "/" || path.endsWith("index.html");
   const isMusic = path.endsWith("music.html");
-  const isVideo = path.endsWith("youtube.html");
+  const isVideo = path.endsWith("youtube.html") || path.endsWith("party.html");
   const pages = path.endsWith("help.html")
     ? { title: "Help", detail: "MyMusics guide", links: [["Radio", "/"], ["Management", "/manage.html"]] }
     : { title: "Management", detail: path.endsWith("music-manage.html") ? "Playlists" : "Stations and settings", links: [["Stations", "/manage.html#stations"], ["Playlists", "/manage.html#playlists"], ["Updates", "/manage.html#updates"], ["Help", "/help.html"]] };

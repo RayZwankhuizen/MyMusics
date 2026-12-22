@@ -1,4 +1,5 @@
 import { createYoutubeHostSync } from "./youtube-host-sync.mjs";
+import { createVideoLyrics } from "./video-lyrics.mjs";
 
 const $ = (selector) => document.querySelector(selector);
 const queueEl = $("#video-queue");
@@ -161,6 +162,11 @@ function renderQueue() {
   $("#clear-video-queue").disabled = !queue.length;
 }
 
+const videoLyrics = createVideoLyrics({ elapsedTime: () => Number(iframePlayer?.getCurrentTime?.()) || 0 });
+const playerFrame = document.querySelector(".player-frame");
+document.querySelector("#video-fullscreen").addEventListener("click", () => playerFrame.requestFullscreen?.());
+document.querySelector("#exit-video-fullscreen").addEventListener("click", () => document.exitFullscreen());
+
 async function playAt(index) {
   if (index < 0 || index >= queue.length) return;
   queueCleared = false;
@@ -168,6 +174,7 @@ async function playAt(index) {
   const item = queue[index];
   $("#video-title").textContent = item.title;
   $("#video-author").textContent = item.author || "";
+  videoLyrics.show({ id: item.id, title: item.title, author: item.artist || item.author });
   renderQueue();
   try {
     const embed = await ensureIframePlayer();
@@ -284,6 +291,8 @@ function showCurrentVideo() {
   }
   $("#video-title").textContent = info.title || item?.title || "Choose a video";
   $("#video-author").textContent = info.author || item?.artist || "";
+  const id = info.video_id || item?.id;
+  if (id) videoLyrics.show({ id, title: info.title || item?.title, author: info.author || item?.artist });
 }
 
 async function loadQueueMetadata(ids, generation) {
@@ -480,6 +489,7 @@ async function loadSavedPlaylist(selected, play = false) {
   clearSearchResults();
   $("#queue-heading").textContent = selected.name;
   $("#video-title").textContent = "Choose a video";
+  videoLyrics.show(null);
   $("#video-author").textContent = "";
   renderQueue();
   if (!queue.length) return say(`“${selected.name}” is empty.`);
@@ -609,6 +619,7 @@ $("#clear-video-queue").addEventListener("click", async () => {
   if (run !== queueLoad) return;
   $("#queue-heading").textContent = "Queue";
   $("#video-title").textContent = "Choose a video";
+  videoLyrics.show(null);
   $("#video-author").textContent = "";
   renderQueue();
   say("YouTube queue cleared.");

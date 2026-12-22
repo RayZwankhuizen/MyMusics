@@ -3,6 +3,30 @@ const { canStartLookup, readCache, writeCache } = require("./metadata-limits");
 module.exports = function registerMetadataProviderRoutes(app, { fetch = globalThis.fetch } = {}) {
   const geniusArtCache = new Map();
   const geniusArtRequests = new Map();
+  const wordCache = new Map();
+
+  // Word-timed lyrics from Better Lyrics. Without a key only songs in their cache work.
+  app.get("/lyrics/words", async (req, res) => {
+    const artist = String(req.query.artist || "").trim().slice(0, 160);
+    const title = String(req.query.title || "").trim().slice(0, 160);
+    if (!artist || !title) return res.status(400).json({ error: "Artist and title are required." });
+    const key = `${artist.toLocaleLowerCase()}\0${title.toLocaleLowerCase()}`;
+    const cached = readCache(wordCache, key);
+    if (cached !== undefined) return res.json(cached);
+    try {
+      const response = await fetch(`https://api.betterlyrics.org/getLyrics?${new URLSearchParams({ s: title, a: artist })}`, {
+        headers: { "User-Agent": "MyMusics/1.0 (personal radio player)" }, signal: AbortSignal.timeout(8000)
+      });
+      // Too busy or broken: try again another time.
+      if (response.status === 429 || response.status >= 500) return res.json(null);
+      const ttml = response.ok ? (await response.json()).ttml : null;
+      const result = typeof ttml === "string" && ttml.length < 500_000 ? { ttml, source: "Better Lyrics" } : null;
+      writeCache(wordCache, key, result, result ? 86_400_000 : 3_600_000);
+      res.json(result);
+    } catch {
+      res.json(null);
+    }
+  });
   app.get("/lyrics", async (req, res) => {
     const artist = String(req.query.artist || "").trim().slice(0, 160);
     const title = String(req.query.title || "").trim().slice(0, 160);

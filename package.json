@@ -1,6 +1,6 @@
 {
   "name": "mymusics",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "description": "Lightweight browser-based web radio",
   "scripts": {
@@ -11,7 +11,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",

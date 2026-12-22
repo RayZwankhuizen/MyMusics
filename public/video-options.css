@@ -107,3 +107,23 @@ body.video-page dialog.video-dialog[open]{display:flex;flex-direction:column;ali
 @media(max-width:600px){body.video-page dialog.video-dialog{width:96vw;max-width:96vw;max-height:94vh}.video-dialog-heading,.video-dialog-body{padding:16px}.video-dialog .video-queue li,html.tv-mode body.video-page .video-dialog .video-queue li{grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px}.video-dialog .video-queue img,html.tv-mode body.video-page .video-dialog .video-queue img{width:110px;height:62px;grid-row:auto}.video-dialog .video-queue .item-actions{grid-column:1/-1}.video-dialog .video-search>div{flex-wrap:wrap}.video-dialog .video-queue .item-title{font-size:19px}}
 html.tv-mode body.video-page dialog.video-dialog,html.silk-browser.tv-mode body.video-page dialog.video-dialog{width:min(1350px,92vw);max-height:90vh;margin:auto}
 .video-dialog .item-actions button{min-width:48px}
+
+.video-lyrics{margin-bottom:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.video-lyrics>summary{cursor:pointer;font-weight:500}
+.video-lyrics progress{width:100%;height:4px}
+.video-lyrics-content{height:max(240px,48vh);overflow-y:auto}
+/* Give the lyrics some room next to the video. */
+.video-page .video-workspace:has(.video-lyrics[open]){grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr)}
+.video-workspace .video-lyrics-content .lyric-line{display:block;width:100%;border-color:transparent;background:none;color:var(--muted);font-size:16px;line-height:1.5;text-align:center}
+.video-workspace .video-lyrics-content .lyric-line.active{border-color:var(--line);background:#1c2438;color:var(--ink)}
+.video-lyrics-content .lyric-line.active .lyric-word.sung{color:var(--accent)}
+.video-lyrics-timing{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:var(--muted);font-size:13px}
+.lyrics-overlay,.video-workspace .exit-fullscreen{display:none}
+.player-frame:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.player-frame:fullscreen::before{display:none}
+.player-frame:fullscreen .lyrics-overlay{display:block;position:absolute;z-index:2;left:5%;right:5%;bottom:10%;pointer-events:none;text-align:center;text-shadow:0 2px 6px #000,0 0 12px #000}
+.lyrics-overlay p{margin:8px 0;color:#fff;font-size:clamp(22px,3.4vw,54px);font-weight:600}
+.lyrics-overlay p+p{opacity:.6;font-size:clamp(16px,2.4vw,36px)}
+.lyrics-overlay span.sung{color:var(--accent)}
+.video-workspace .player-frame:fullscreen .exit-fullscreen{display:block;position:absolute;z-index:3;top:16px;right:16px;opacity:.5}
+.video-workspace .player-frame:fullscreen .exit-fullscreen:hover,.video-workspace .player-frame:fullscreen .exit-fullscreen:focus-visible{opacity:1}

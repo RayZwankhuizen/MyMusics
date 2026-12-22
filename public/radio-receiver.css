@@ -118,7 +118,7 @@ html body.radio-page .receiver-lyrics>.lyrics-panel{display:flex;flex-direction:
 html body.radio-page .receiver-lyrics .lyrics-heading{flex-wrap:wrap;align-items:center;gap:10px}
 html body.radio-page .receiver-lyrics .lyrics-heading>span{text-align:left}
 html body.radio-page .receiver-lyrics .lyrics-heading h3{font-size:20px}
-html body.radio-page .receiver-lyrics .lyrics-content{display:block;height:240px;max-height:240px;flex:none;overflow:hidden;margin-top:14px}
+html body.radio-page .receiver-lyrics .lyrics-content{display:block;height:240px;max-height:240px;flex:none;overflow:auto;margin-top:14px}
 html body.radio-page .receiver-lyrics .lyrics-content.plain{height:240px;max-height:240px;overflow:auto}
 html body.radio-page .receiver-lyrics .lyric-line{font-size:17px;line-height:1.6;min-height:44px}
 html body.radio-page .receiver .radio-toolbar{flex-wrap:wrap}

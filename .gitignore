@@ -26,5 +26,7 @@ docs/
 youtube-settings.json
 host-audio-settings.json
 video-playlists.json
+auth.json
+party.json
 data/
 *.tmp

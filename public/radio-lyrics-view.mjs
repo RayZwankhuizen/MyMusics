@@ -1,12 +1,32 @@
-export function renderSyncedLyrics({ lines, content, progress, status, elapsedTime, lineDelay, initialOffset = 0, onSync, estimated = false }) {
+// While someone scrolls through the lyrics, following the song waits.
+const holdMs = 10_000;
+const holdUntil = new WeakMap();
+
+function watchScrolling(content) {
+  if (holdUntil.has(content)) return;
+  holdUntil.set(content, 0);
+  for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) {
+    content.addEventListener(type, () => holdUntil.set(content, Date.now() + holdMs), { passive: true });
+  }
+}
+
+export function renderSyncedLyrics({ lines, content, progress, status, elapsedTime, lineDelay, initialOffset = 0, onSync, onTick, estimated = false }) {
+  watchScrolling(content);
+  holdUntil.set(content, 0);
   progress.max = lines.length;
   progress.hidden = estimated;
-  const elements = lines.map(({ text }) => {
+  const elements = lines.map(({ text, words }) => {
     const line = document.createElement("button");
     line.type = "button";
     line.className = "lyric-line";
     line.setAttribute("aria-label", `${estimated ? "Start estimated timing at" : "Start sync at"}: ${text}`);
-    line.textContent = text;
+    if (words) line.append(...words.map((word) => {
+      const span = document.createElement("span");
+      span.className = "lyric-word";
+      span.textContent = word.text;
+      return span;
+    }));
+    else line.textContent = text;
     content.append(line);
     return line;
   });
@@ -19,7 +39,12 @@ export function renderSyncedLyrics({ lines, content, progress, status, elapsedTi
     const currentTime = elapsed();
     let active = -1;
     lines.forEach((line, index) => { if (line.time + lineDelay() <= currentTime) active = index; });
-    const size = `${content.clientWidth}:${content.clientHeight}`;
+    lines[active]?.words?.forEach((word, index) => {
+      elements[active].children[index].classList.toggle("sung", word.time + lineDelay() <= currentTime);
+    });
+    onTick?.(active, currentTime);
+    const held = Date.now() < holdUntil.get(content);
+    const size = `${content.clientWidth}:${content.clientHeight}:${held}`;
     if (active === previousActive && size === previousSize) return;
     previousSize = size;
     elements.forEach((line, index) => {
@@ -35,9 +60,11 @@ export function renderSyncedLyrics({ lines, content, progress, status, elapsedTi
       // Space at both ends lets even the first and last lines sit in the middle.
       content.style.paddingTop = `${Math.max(0, (content.clientHeight - elements[0].offsetHeight) / 2)}px`;
       content.style.paddingBottom = `${Math.max(0, (content.clientHeight - elements[elements.length - 1].offsetHeight) / 2)}px`;
-      const line = elements[Math.max(0, active)].getBoundingClientRect();
-      const box = content.getBoundingClientRect();
-      content.scrollTop += line.top + line.height / 2 - (box.top + content.clientTop + content.clientHeight / 2);
+      if (!held) {
+        const line = elements[Math.max(0, active)].getBoundingClientRect();
+        const box = content.getBoundingClientRect();
+        content.scrollTop += line.top + line.height / 2 - (box.top + content.clientTop + content.clientHeight / 2);
+      }
     }
     previousActive = active;
   };
@@ -45,6 +72,7 @@ export function renderSyncedLyrics({ lines, content, progress, status, elapsedTi
     syncOffset = lines[index].time + lineDelay() - elapsedTime() + 0.001;
     progress.hidden = false;
     onSync?.(syncOffset);
+    holdUntil.set(content, 0);
     previousActive = -2;
     sync();
   }); });

@@ -11,11 +11,14 @@
   <link rel="stylesheet" href="/style.css?v=mode-switch-youtube-4">
   <link rel="stylesheet" href="/app-theme.css?v=tv-toggle-fixed-1">
   <link rel="stylesheet" href="/silk-tv.css?v=silk-tv-7">
-  <link rel="stylesheet" href="/video-options.css?v=video-dialogs-duration-2">
+  <link rel="stylesheet" href="/video-options.css?v=video-lyrics-2">
+  <script defer src="/synced-lyrics.js"></script>
   <script defer src="/playback-target.js?v=host-playback-lease-1"></script>
   <script defer src="/tv-navigation.js?v=tv-navigation-5"></script>
   <link rel="stylesheet" href="/sidebar-footer.css?v=1">
   <script defer src="/ui-dialogs.js?v=backdrop-1"></script>
+  <link rel="stylesheet" href="/sidebar-toggle.css">
+  <script defer src="/sidebar-toggle.js"></script>
 </head>
 <body class="video-page">
   <div class="app-shell video-app-shell">
@@ -30,12 +33,20 @@
     <main class="video-main-content">
       <section class="video-workspace" aria-label="Video player and playlist">
         <div class="video-main">
-          <div class="player-frame"><div id="youtube-player" title="YouTube video player"></div></div>
-          <div class="video-now"><div><p class="eyebrow">Now playing</p><h2 id="video-title">Choose a video</h2><p id="video-author"></p></div><div class="transport"><button id="previous-video" type="button" aria-label="Previous video">Previous</button><button id="next-video" type="button">Next</button></div></div>
+          <div class="player-frame"><div id="youtube-player" title="YouTube video player"></div><div id="video-lyrics-overlay" class="lyrics-overlay" aria-hidden="true"></div><button id="exit-video-fullscreen" class="exit-fullscreen" type="button">Exit fullscreen</button></div>
+          <div class="video-now"><div><p class="eyebrow">Now playing</p><h2 id="video-title">Choose a video</h2><p id="video-author"></p></div><div class="transport"><button id="previous-video" type="button" aria-label="Previous video">Previous</button><button id="next-video" type="button">Next</button><button id="video-fullscreen" type="button">Fullscreen + lyrics</button></div></div>
           <div class="video-dialog-shortcuts"><button id="open-video-search" type="button" aria-haspopup="dialog" aria-controls="video-search-dialog">Search</button><button id="open-video-queue" type="button" aria-haspopup="dialog" aria-controls="video-queue-dialog">Show queue</button></div>
           <p id="video-status" class="video-status" role="status">Playback follows the selected audio output.</p>
         </div>
         <aside class="video-side">
+          <details id="video-lyrics" class="video-lyrics">
+            <summary>Lyrics</summary>
+            <p id="video-lyrics-status" class="video-status" role="status">Choose a video to find lyrics.</p>
+            <progress id="video-lyrics-progress" hidden></progress>
+            <div id="video-lyrics-content" class="video-lyrics-content"></div>
+            <div class="video-lyrics-timing"><button type="button" data-video-lyrics-step="-0.5">Earlier</button><span id="video-lyrics-delay">on time</span><button type="button" data-video-lyrics-step="0.5">Later</button></div>
+            <p class="footnote">Select the line you hear to line the text up. <span id="video-lyrics-source" hidden></span> · Word timing by <a href="https://betterlyrics.org" target="_blank" rel="noopener">Better Lyrics</a></p>
+          </details>
           <div id="video-search-home"><div id="video-search-controls">
           <form id="video-search" class="video-search"><label for="video-query">Search songs or artists</label><div><input id="video-query" type="search" minlength="2" maxlength="120" placeholder="Artist, track or video" required><button type="submit">Search</button></div></form>
           <form id="video-playlist-search" class="video-search"><label for="video-playlist-query">Search YouTube playlists</label><div><input id="video-playlist-query" type="search" minlength="2" maxlength="120" placeholder="Playlist name or artist" required><button type="submit">Search playlists</button></div></form>
@@ -64,7 +75,7 @@
     <header class="video-dialog-heading"><h2 id="video-queue-dialog-title">YouTube queue</h2><button type="button" data-close-video-dialog>Close</button></header>
     <div class="video-dialog-body" id="video-queue-dialog-body"></div>
   </dialog>
-  <script type="module" src="/video-options.js?v=video-dialogs-sync-duration-2"></script>
+  <script type="module" src="/video-options.js?v=video-lyrics-2"></script>
   <script type="module" src="/app-meta.js?v=sidebar-footer-1"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
 import { wireManageUpdates } from "./manage-updates.mjs";
+import { wireManagePassword } from "./manage-password.mjs";
+import { wireManageVolume } from "./manage-volume.mjs";
 import { wireManagePlaylists } from "./manage-playlists.mjs";
 import { wireManageMusicGenres } from "./manage-music-genres.mjs";
 import { wireManageMedia } from "./manage-media.mjs?v=bulk-delete-select-1";
@@ -54,6 +56,8 @@ const stationImages = wireStationImages({ el });
 const streamFinder = wireManageStreamFinder({ el, request });
 const stationPreview = wireManageStationPreview();
 const catalog = createManageCatalog({ el, request, notice, stationImages, streamFinder, stationPreview });
+wireManagePassword({ el, request });
+wireManageVolume({ el, request });
 wireManageStationLogoBatch({ el, catalog, request, stationImages });
 wireManageAllStations({ el, catalog, request });
 wireManagePlaylists({ el, initialPlaylistId: new URLSearchParams(location.search).get("playlist") || "" });
@@ -70,7 +74,7 @@ wireStationSearch({
 
 catalog.refresh().catch((error) => notice(error.message, true));
 wireManageUpdates({ request, el }).checkForUpdates();
-const manageSectionIds = ["general", "jellyfin-settings", "host-audio-test", "browser-info", "updates", "stations", "playlists", "media-management", "video-playlists", "music-genres"];
+const manageSectionIds = ["password-settings", "jellyfin-settings", "host-audio-test", "browser-info", "updates", "stations", "playlists", "video-playlists", "media-management", "music-genres"];
 const manageTiles = new Map();
 for (const id of manageSectionIds) {
   const panel = el(`#${id}`);
@@ -81,8 +85,8 @@ for (const id of manageSectionIds) {
     tile.className = "manage-tile";
     tile.dataset.manageTile = id;
     const summary = document.createElement("summary");
-    summary.dataset.tileLabel = id;
-    summary.textContent = document.querySelector(`[data-manage-section="${id}"]`)?.textContent.trim() || panel.querySelector("h2")?.textContent.trim() || id;
+    summary.dataset.tileLabel = document.querySelector(`[data-manage-section="${id}"]`)?.textContent.trim() || id;
+    summary.textContent = summary.dataset.tileLabel;
     panel.before(tile);
     tile.append(summary, panel);
   } else {
@@ -93,7 +97,7 @@ for (const id of manageSectionIds) {
 }
 function updateTileSummary(id, tile) {
   const summary = tile.querySelector(":scope > summary");
-  if (!summary || id === "updates") return;
+  if (!summary) return;
   const label = summary.dataset.tileLabel;
   summary.textContent = tile.open ? "Collapse" : label;
   summary.setAttribute("aria-label", `${tile.open ? "Collapse" : "Open"} ${label}`);

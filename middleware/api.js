@@ -1,5 +1,5 @@
 const maxUrlLength = 8192;
-const apiPaths = new Set(["/stations", "/station-search", "/stream-search", "/station-images/find", "/station-images", "/health", "/nowplaying", "/nowplaying/events", "/metadata", "/lyrics", "/genius-art"]);
+const apiPaths = new Set(["/stations", "/station-search", "/stream-search", "/station-images/find", "/station-images", "/health", "/nowplaying", "/nowplaying/events", "/metadata", "/lyrics", "/lyrics/words", "/genius-art"]);
 
 function isApiRequest(req) {
   return req.path === "/api" || req.path.startsWith("/api/") || req.path.startsWith("/library/")

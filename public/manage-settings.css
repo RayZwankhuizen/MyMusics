@@ -63,3 +63,9 @@
 .management-page #browser-info-refresh{margin-top:12px}
 @media(max-width:640px){.management-page .browser-emulation-row{align-items:flex-start;flex-direction:column}.management-page .browser-details{grid-template-columns:minmax(0,1fr);padding:0 10px}.management-page .browser-details dt{padding-bottom:2px;border:0}.management-page .browser-details dd{padding-top:2px}.management-page .browser-details dt:not(:first-child){padding-top:12px}}
 @media(max-width:640px){.management-page .general-settings-form{grid-template-columns:1fr;gap:7px}.management-page .general-settings-form .form-hint,.management-page .general-settings-actions{grid-column:1}.management-page .general-settings-form .form-hint{margin:0 0 8px}.management-page .general-settings-heading{flex-direction:column}}
+/* Every Manage section has the same width. */
+body.management-page main>.manage-tile,body.management-page main>.manage-export{max-width:1040px}
+body.management-page .manage-tile>.panel{max-width:none;margin:0}
+.management-page .about-updates{display:grid;gap:14px;padding:18px 20px}
+.management-page .host-normalize{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+.management-page .host-normalize input{width:20px;height:20px}

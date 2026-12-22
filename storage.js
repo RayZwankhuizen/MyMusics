@@ -13,6 +13,8 @@ function createStorage({ dataDir: configuredDir = process.env.MYMUSICS_DATA_DIR,
     jellyfinSettings: path.join(dataDir || root, "jellyfin-settings.json"),
     youtubeSettings: path.join(dataDir || root, "youtube-settings.json"),
     hostAudioSettings: path.join(dataDir || root, "host-audio-settings.json"),
+    auth: path.join(dataDir || root, "auth.json"),
+    party: path.join(dataDir || root, "party.json"),
     updateStatus: path.join(dataDir || path.join(root, "data"), "update-status.json")
   };
 

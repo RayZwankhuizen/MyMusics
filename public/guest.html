@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0D14">
+  <title>Party — MyMusics</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/style.css?v=mode-switch-youtube-4">
+  <link rel="stylesheet" href="/app-theme.css?v=tv-toggle-fixed-1">
+  <link rel="stylesheet" href="/video-options.css?v=video-dialogs-duration-2">
+  <link rel="stylesheet" href="/party.css">
+  <script type="module" src="/guest.mjs"></script>
+</head>
+<body class="video-page party-page guest-page">
+  <main>
+    <h1>MyMusics party</h1>
+    <p id="guest-status" class="video-status" role="status" aria-live="polite"></p>
+    <section id="guest-party" class="video-workspace" aria-label="Add songs" hidden>
+      <p class="eyebrow">Now playing</p>
+      <p id="guest-now">Nothing yet</p>
+      <form id="guest-search" class="video-search"><label for="guest-query">Search songs or artists</label><div><input id="guest-query" type="search" minlength="2" maxlength="80" placeholder="Artist or song" required><button type="submit">Search</button></div></form>
+      <form id="guest-link" class="video-search"><label for="guest-url">Or add a YouTube link</label><div><input id="guest-url" type="url" placeholder="Paste a YouTube video link" required><button type="submit">Add</button></div></form>
+      <div id="guest-playlist-picker" class="saved-playlists"><label for="guest-playlists">Or pick from a playlist</label><div><select id="guest-playlists"><option value="">Choose a playlist</option></select></div></div>
+      <ul id="guest-results" class="video-queue search-results" aria-label="Search results"></ul>
+      <div class="queue-heading"><h2>Up next</h2><span id="guest-count"></span></div>
+      <ol id="guest-queue" class="video-queue"></ol>
+    </section>
+  </main>
+</body>
+</html>

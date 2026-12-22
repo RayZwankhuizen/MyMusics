@@ -1,0 +1,10 @@
+.menu-fold, .menu-unfold { display: none; }
+@media (min-width: 761px) {
+  .menu-fold, html.menu-folded .menu-unfold { display: block; width: 32px; height: 32px; border: 1px solid #2a3552; border-radius: 8px; background: #101826; color: #a9b6ce; font-size: 16px; line-height: 1; cursor: pointer; }
+  .menu-fold { position: absolute; top: 4px; right: 6px; z-index: 5; }
+  html.menu-folded .menu-unfold { position: fixed; top: 14px; left: 12px; width: 40px; height: 40px; z-index: 10000; }
+  html.menu-folded body aside.sidebar { display: none; }
+  /* Every page reserves the menu's width in its own way. */
+  html.menu-folded body main { margin-left: 0 !important; padding-left: max(64px, calc(3vw + 60px)) !important; max-width: none !important; }
+  html.menu-folded body .player-bar, html.menu-folded body .music-dock, html.menu-folded body .player-dock { left: 0 !important; }
+}

@@ -133,11 +133,27 @@ module.exports = function registerHostPlayerRoutes(app, { hostPlayer, getStation
     const previous = storage.readHostAudioSettings().device || "auto";
     try {
       await hostPlayer.setAudioDevice(device);
-      storage.writeHostAudioSettings({ device });
+      storage.writeHostAudioSettings({ ...storage.readHostAudioSettings(), device });
       res.json({ device });
     } catch (error) {
       await hostPlayer.setAudioDevice(previous).catch(() => {});
       res.status(503).json({ error: error.message || "Could not set the host audio output." });
+    }
+  });
+
+  app.put("/api/host-player/normalize", async (req, res) => {
+    if (!req.is("application/json")) return res.status(415).json({ error: "Volume settings must use JSON." });
+    if (req.get("origin") !== `${req.protocol}://${req.get("host")}`) {
+      return res.status(403).json({ error: "Volume settings can only be changed from this MyMusics page." });
+    }
+    const normalize = req.body?.normalize;
+    if (typeof normalize !== "boolean") return res.status(400).json({ error: "Choose on or off." });
+    try {
+      storage.writeHostAudioSettings({ ...storage.readHostAudioSettings(), normalize });
+      await hostPlayer.setNormalize(normalize);
+      res.json({ normalize });
+    } catch (error) {
+      res.status(503).json({ error: error.message || "Could not change the volume setting." });
     }
   });
 

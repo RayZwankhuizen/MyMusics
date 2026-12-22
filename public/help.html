@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/style.css?v=mode-switch-youtube-4">
   <link rel="stylesheet" href="/help.css">
   <link rel="stylesheet" href="/app-theme.css?v=tv-toggle-fixed-1">
+  <link rel="stylesheet" href="/sidebar-toggle.css">
+  <script defer src="/sidebar-toggle.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -132,7 +134,7 @@
           <p class="help-eyebrow">08 · MUSIC LIBRARY</p>
           <h2>Play music from Jellyfin</h2>
           <ol>
-            <li>In <a href="/manage.html#jellyfin-settings">Management · API connections</a>, enter your Jellyfin server URL and API key, optionally a user ID, then select <strong>Save settings</strong> and <strong>Test connection</strong>.</li>
+            <li>In <a href="/manage.html#jellyfin-settings">Management · Jellyfin &amp; YouTube</a>, enter your Jellyfin server URL and API key, optionally a user ID, then select <strong>Save settings</strong> and <strong>Test connection</strong>.</li>
             <li>Open <strong>Music</strong>. Use <strong>Refresh library</strong> to update the library after changes in Jellyfin.</li>
             <li>Select <strong>Browse music</strong> to search artists, albums, tracks, genres, or playlists and add music to the queue.</li>
             <li>Use <strong>Play</strong>, <strong>Pause</strong>, and <strong>Play next</strong> below the player. The deck sliders seek within loaded tracks; the Volume slider controls music volume.</li>
@@ -146,7 +148,7 @@
           <h2>Watch and queue YouTube videos</h2>
           <ol>
             <li>Open <strong>YouTube</strong> and paste a video link into <strong>Load YouTube video or playlist</strong>, then select <strong>Load</strong>.</li>
-            <li>For video search, playlist search, and playlist details, configure a <strong>YouTube Data API v3</strong> key in <a href="/manage.html#jellyfin-settings">Management · API connections</a>. Select <strong>Save YouTube key</strong> and <strong>Test key</strong>. A direct video link does not need this key.</li>
+            <li>For video search, playlist search, and playlist details, configure a <strong>YouTube Data API v3</strong> key in <a href="/manage.html#jellyfin-settings">Management · Jellyfin &amp; YouTube</a>. Select <strong>Save YouTube key</strong> and <strong>Test key</strong>. A direct video link does not need this key.</li>
             <li>Search songs or artists, search YouTube playlists, or choose a saved playlist and select <strong>Play</strong>. Use <strong>Previous</strong> and <strong>Next</strong> beside the player to navigate.</li>
           </ol>
           <p>Use <strong>Search</strong> and <strong>Show queue</strong> below the video to open larger views with bigger images, text, and buttons. In search, select <strong>Search more</strong> to add the next page of video or playlist results. Close the view with <strong>Close</strong> or Escape. Search results and the playback queue are separate. <strong>Show playlist only</strong> hides search results; <strong>Clear queue</strong> empties the playback queue. Some videos cannot play embedded because of YouTube or owner restrictions.</p>
@@ -156,7 +158,7 @@
           <p class="help-eyebrow">10 · OUTPUT AND TV</p>
           <h2>Choose where sound plays</h2>
           <p>On Radio, Music, or YouTube, choose <strong>This browser</strong> or <strong>MyMusics host</strong> under <strong>Audio output</strong>. This browser uses the device showing the page; MyMusics host uses the audio device attached to the server.</p>
-          <p>If host output is unavailable, open <a href="/manage.html#host-audio-test">Management · Test audio output</a>. Select <strong>Check host audio tools</strong> and, if needed, <strong>Install or repair MPV and yt-dlp</strong>. Choose an output device, select <strong>Play test tone</strong>, then <strong>I heard it; use this output</strong>. YouTube host playback needs yt-dlp as well as MPV; its video remains visible in the browser while sound plays on the host. During startup, image and audio prepare together and wait for the host to be ready. Host audio follows browser pause, buffering, seeking, and playback speed; the app periodically corrects timing differences.</p>
+          <p>If host output is unavailable, open <a href="/manage.html#host-audio-test">Management · Audio output</a>. Select <strong>Check host audio tools</strong> and, if needed, <strong>Install or repair MPV and yt-dlp</strong>. Choose an output device, select <strong>Play test tone</strong>, then <strong>I heard it; use this output</strong>. YouTube host playback needs yt-dlp as well as MPV; its video remains visible in the browser while sound plays on the host. During startup, image and audio prepare together and wait for the host to be ready. Host audio follows browser pause, buffering, seeking, and playback speed; the app periodically corrects timing differences.</p>
           <p>Use the <strong>TV mode</strong> control for the TV layout and remote navigation. In Management · Browser information, <strong>Emulate Silk</strong> lets you preview the TV layout on a computer.</p>
         </section>
 

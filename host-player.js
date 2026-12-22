@@ -6,6 +6,9 @@ const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
 
+// Evens out loud and quiet tracks and stations while they play.
+const levelFilter = "dynaudnorm=f=250:g=31:p=0.9:m=8";
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const execFile = promisify(require("node:child_process").execFile);
 
@@ -244,7 +247,9 @@ class MpvDeck {
 }
 
 class HostPlayer {
-  constructor({ device = "auto" } = {}) {
+  constructor({ device = "auto", normalize = false } = {}) {
+    this.normalize = normalize;
+    this.equalizer = { enabled: false, gains: [0, 0, 0, 0, 0] };
     this.audioDevice = device;
     this.decks = { a: new MpvDeck("a", device), b: new MpvDeck("b", device) };
     this.activeDeck = null;
@@ -256,24 +261,39 @@ class HostPlayer {
   }
 
   async applyEqualizer(deck, equalizer) {
-    if (equalizer) await this.decks[deck].set("af", this.musicFilter(equalizer));
+    if (!equalizer) return;
+    this.equalizer = equalizer;
+    await this.decks[deck].set("af", this.musicFilter(equalizer));
   }
 
   meterFilter(equalizer, name) {
     const filter = equalizerFilter(equalizer);
     const chain = filter ? filter.slice("lavfi=[".length, -1) : "";
-    return `@${name}:lavfi=[${[chain, "astats=metadata=1:reset=1:measure_perchannel=RMS_level:measure_overall=none"].filter(Boolean).join(",")}]`;
+    return `@${name}:lavfi=[${[this.normalize ? levelFilter : "", chain, "astats=metadata=1:reset=1:measure_perchannel=RMS_level:measure_overall=none"].filter(Boolean).join(",")}]`;
   }
 
   radioFilter(equalizer) { return this.meterFilter(equalizer, "radio-vu"); }
   musicFilter(equalizer) { return this.meterFilter(equalizer, "music-vu"); }
 
   async setEqualizer(value) {
-    const equalizer = validateEqualizer(value);
+    this.equalizer = validateEqualizer(value);
+    await this.applyFilters();
+    return this.equalizer;
+  }
+
+  videoFilter() { return this.normalize ? `lavfi=[${levelFilter}]` : ""; }
+
+  // Update whatever is playing now.
+  async applyFilters() {
+    const filter = this.activeType === "radio" ? this.radioFilter(this.equalizer)
+      : this.activeType === "video" ? this.videoFilter() : this.musicFilter(this.equalizer);
     const keys = this.activeType === "music" ? ["a", "b"] : this.activeDeck ? [this.activeDeck] : [];
-    await Promise.all(keys.filter((key) => this.decks[key].socket?.writable).map((key) =>
-      this.decks[key].set("af", this.activeType === "radio" ? this.radioFilter(equalizer) : this.musicFilter(equalizer))));
-    return equalizer;
+    await Promise.all(keys.filter((key) => this.decks[key].socket?.writable).map((key) => this.decks[key].set("af", filter)));
+  }
+
+  async setNormalize(value) {
+    this.normalize = value;
+    await this.applyFilters();
   }
 
   async playRadio(url, volume = 100, equalizer) {
@@ -281,7 +301,8 @@ class HostPlayer {
     this.activeType = "";
     this.activeDeck = null;
     await Promise.all([this.decks.a.stop(), this.decks.b.stop()]);
-    await this.decks.a.set("af", this.radioFilter(equalizer || { enabled: false, gains: [0, 0, 0, 0, 0] }));
+    this.equalizer = equalizer || { enabled: false, gains: [0, 0, 0, 0, 0] };
+    await this.decks.a.set("af", this.radioFilter(this.equalizer));
     await this.decks.a.load(url, volume);
     this.activeDeck = "a";
     this.activeType = "radio";
@@ -298,6 +319,7 @@ class HostPlayer {
     await Promise.all([this.decks.a.stop(), this.decks.b.stop()]);
     this.activeDeck = null;
     this.activeType = "";
+    await this.decks.a.set("af", this.videoFilter());
     await this.decks.a.load(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, 100, { paused: true });
     if (startSeconds > 0) await this.decks.a.command(["seek", startSeconds, "absolute+exact"]);
     this.activeDeck = "a";
