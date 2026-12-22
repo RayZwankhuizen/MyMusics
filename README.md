@@ -181,3 +181,7 @@ The queue, history, and no-repeat list live in the browser (`mymusics:dj-*` in l
 ## Network and access
 
 By default, the server listens on all network interfaces. Anyone who can reach it can use station and genre management and trigger an update from the published GitHub releases. Keep it on a trusted network; bind to `127.0.0.1` with `HOST=127.0.0.1` when it should only be available on the same machine. Do not expose it directly to the public internet without adding access protection.
+
+MyMusics answers to IP addresses, `localhost`, plain machine names and names ending in `.local`, `.lan`, `.home`, `.home.arpa` or `.internal`. This stops other websites from reaching it through your browser. If you open it through another name, such as a reverse proxy or a VPN name, list that name in `/etc/mymusics/mymusics.env` or `.env`, for example `MYMUSICS_ALLOWED_HOSTS=music.example.com`.
+
+The radio proxy refuses stream addresses that point to the MyMusics server itself. If you run your own stream on the same machine, set `MYMUSICS_ALLOW_LOCAL_STREAMS=true`.

@@ -1,7 +1,7 @@
-const fetch = globalThis.fetch;
 const { Readable } = require("node:stream");
+const { fetchStream } = require("./stream-fetch");
 
-module.exports = function registerRadioStreamRoute(app, { getStations }) {
+module.exports = function registerRadioStreamRoute(app, { getStations, fetch = fetchStream }) {
   const streams = new Map();
 
   function finish(stream, error) {

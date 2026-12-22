@@ -23,7 +23,7 @@ test("native fetch radio proxy forwards streamed bytes and content type", async 
     setTimeout(() => res.end(Buffer.from([42, 7])), 10);
   });
   const app = express();
-  registerRadioStream(app, { getStations: () => ({ Test: [{ url: upstream, type: "mp3" }] }) });
+  registerRadioStream(app, { getStations: () => ({ Test: [{ url: upstream, type: "mp3" }] }), fetch: globalThis.fetch });
   const base = await listen(t, app);
   const response = await fetch(`${base}/api/radio-stream?url=${encodeURIComponent(upstream)}`);
   assert.equal(response.status, 200);

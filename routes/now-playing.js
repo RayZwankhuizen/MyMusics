@@ -1,7 +1,7 @@
-const fetch = globalThis.fetch;
 const { TextDecoder } = require("node:util");
 const { MAX_STREAM_ERROR_KEYS, rememberBounded } = require("./metadata-limits");
 const { writeBoundedSse } = require("./bounded-sse-write");
+const { fetchStream: fetch } = require("./stream-fetch");
 
 module.exports = function registerNowPlayingRoutes(app, { getStations }) {
   const streamErrorLog = new Map();

@@ -30,6 +30,7 @@ const HostPlayer = require("./host-player");
 const registerHostPlayerRoutes = require("./routes/host-player");
 const registerHealthRoute = require("./routes/health");
 const { apiRequest, apiNotFound, apiError } = require("./middleware/api");
+const { hostGuard } = require("./middleware/host");
 const app = express();
 const { images: imageDir } = storage.paths;
 const readText = (file, fallback) => { try { return fs.readFileSync(file, "utf8").trim() || fallback; } catch { return fallback; } };
@@ -38,6 +39,7 @@ const appVersion = readText(path.join(__dirname, "VERSION"), packageVersion);
 const appBuildDate = readText(path.join(__dirname, "BUILD_DATE"), "");
 const updateScript = "/usr/local/sbin/mymusics-update";
 
+app.use(hostGuard);
 app.use(apiRequest);
 app.use(express.json({ limit: "1mb" }));
 registerHealthRoute(app, appVersion);
