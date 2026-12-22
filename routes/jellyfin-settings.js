@@ -40,7 +40,7 @@ module.exports = function registerJellyfinSettingsRoutes(app, jellyfin, storage)
     try {
       res.json(jellyfin.saveSettings({ url, apiKey, userId }));
     } catch (error) {
-      res.status(500).json({ error: error.message || "Could not save Jellyfin settings." });
+      res.status(error.status || 500).json({ error: error.message || "Could not save Jellyfin settings." });
     }
   });
 

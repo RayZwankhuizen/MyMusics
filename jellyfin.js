@@ -83,6 +83,14 @@ function settingsStatus() {
 
 function saveSettings({ url, apiKey, userId }) {
   const current = config();
+  const address = (value) => {
+    try { return new URL(value).href.replace(/\/+$/, ""); }
+    catch { return String(value); }
+  };
+  // Never send a stored key to a different server: it must be typed again.
+  if (url && current.key && !String(apiKey || "").trim() && address(url) !== address(current.url)) {
+    throw Object.assign(new Error("Enter the API key again when you change the server address."), { status: 400 });
+  }
   const next = {
     url: String(url || "").trim().replace(/\/+$/, ""),
     apiKey: String(url || "").trim() ? String(apiKey || "").trim() || current.key : "",

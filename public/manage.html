@@ -71,7 +71,7 @@
           <input id="jellyfin-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="http://127.0.0.1:8096" maxlength="500" required>
           <p class="form-hint">Use the address reachable from UbuntuMedia. If Jellyfin runs on the same machine with Docker port 8096 published, use <code>http://127.0.0.1:8096</code>. You can paste the Jellyfin web address; `/web/#/login` will be removed.</p>
           <label for="jellyfin-api-key">Jellyfin API key</label>
-          <input id="jellyfin-api-key" name="apiKey" type="password" autocomplete="new-password" placeholder="Leave blank to keep the saved key" maxlength="512">
+          <input id="jellyfin-api-key" name="apiKey" type="password" autocomplete="new-password" placeholder="Blank keeps the saved key (same address only)" maxlength="512">
           <p class="form-hint">Create a key in Jellyfin under Dashboard → API Keys. The saved key is stored on the MyMusics server and is never sent back to this page. Use this form only on a trusted network; MyMusics currently uses HTTP.</p>
           <label for="jellyfin-user-id">Jellyfin user ID <span>(optional)</span></label>
           <input id="jellyfin-user-id" name="userId" type="text" autocomplete="off" maxlength="200" placeholder="Use the first enabled user">

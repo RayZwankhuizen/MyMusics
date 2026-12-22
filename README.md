@@ -75,8 +75,8 @@ Download and install the latest package from the GitHub repository:
 ```sh
 cd /tmp
 curl -fL https://github.com/RayZwankhuizen/MyMusics/releases/latest/download/mymusics.tar.gz -o mymusics.tar.gz
-sudo tar -xzf mymusics.tar.gz -C /opt/mymusics
-sudo npm ci --omit=dev --prefix /opt/mymusics
+sudo tar -xzf mymusics.tar.gz --no-same-owner --no-same-permissions -C /opt/mymusics
+sudo npm ci --omit=dev --ignore-scripts --prefix /opt/mymusics
 sudo install -m 0644 /opt/mymusics/deploy/mymusics.service /etc/systemd/system/mymusics.service
 sudo install -m 0755 /opt/mymusics/deploy/mymusics-update.sh /usr/local/sbin/mymusics-update
 sudo install -m 0644 /opt/mymusics/deploy/mymusics-update.service /etc/systemd/system/mymusics-update.service
