@@ -59,17 +59,17 @@ test("TV mode enables remote focus, custom radio controls, and the audio output 
 test("radio favorites can be changed and stay selected after reload", async () => {
   const page = await browser.newPage();
   try {
-    const station = { name: "Test Jazz", url: "https://radio.example/jazz" };
-    const other = { name: "Other Jazz", url: "https://radio.example/other" };
+    const station = { id: "jazz", name: "Test Jazz", url: "https://radio.example/jazz" };
+    const other = { id: "other", name: "Other Jazz", url: "https://radio.example/other" };
     const catalog = { Jazz: [station, other] };
     const requests = [];
     await page.route("**/stations", (route) => route.fulfill({ json: catalog }));
     await page.route("**/api/**", (route) => route.abort());
     await page.route("**/api/genres/Jazz/stations/*/favorite", (route) => {
       assert.equal(route.request().method(), "PATCH");
-      const { favorite, name } = route.request().postDataJSON();
+      const { favorite, id } = route.request().postDataJSON();
       const index = Number(new URL(route.request().url()).pathname.split("/").at(-2));
-      assert.equal(name, catalog.Jazz[index].name);
+      assert.equal(id, catalog.Jazz[index].id);
       requests.push([index, favorite]);
       catalog.Jazz[index].favorite = favorite;
       return route.fulfill({ json: catalog });

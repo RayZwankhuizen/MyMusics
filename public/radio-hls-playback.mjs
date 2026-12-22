@@ -1,6 +1,7 @@
 export function createRadioHlsPlayback({ getAudio, setStatus, onMetadata, onTrack }) {
   let instance = null;
   let libraryPromise = null;
+  let generation = 0;
 
   function loadLibrary() {
     if (window.Hls) return Promise.resolve(window.Hls);
@@ -28,9 +29,12 @@ export function createRadioHlsPlayback({ getAudio, setStatus, onMetadata, onTrac
     return libraryPromise;
   }
 
-  async function play(station) {
+  async function play(station, onFatal = () => {}) {
+    stop();
+    const run = generation;
     const audio = getAudio();
     const Hls = await loadLibrary().catch(() => null);
+    if (run !== generation) return;
     if (Hls?.isSupported()) {
       instance = new Hls({ enableWorker: true });
       instance.loadSource(station.url);
@@ -50,7 +54,11 @@ export function createRadioHlsPlayback({ getAudio, setStatus, onMetadata, onTrac
           if (artist && title) onTrack(artist, title);
         }
       });
-      instance.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) setStatus("STREAM UNAVAILABLE"); });
+      instance.on(Hls.Events.ERROR, (_event, data) => {
+        if (!data.fatal) return;
+        setStatus("STREAM UNAVAILABLE");
+        onFatal();
+      });
     } else if (audio.canPlayType("application/vnd.apple.mpegurl")) {
       audio.src = station.url;
       await audio.play();
@@ -60,6 +68,7 @@ export function createRadioHlsPlayback({ getAudio, setStatus, onMetadata, onTrac
   }
 
   function stop() {
+    generation++;
     instance?.destroy();
     instance = null;
   }

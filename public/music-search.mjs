@@ -1,7 +1,9 @@
 const enumerableTypes = ["all", "artist", "genre", "playlist"];
 
 export function createMusicSearch({ el, kindLabels, renderResults, fetchSearch }) {
+  let latest = 0;
   return async function search(term, type = el("#music-search-type").value) {
+    const run = ++latest;
     const query = term.trim();
     // Empty input is meaningful for artists, genres, playlists and All, where the
     // library itself is the answer.
@@ -14,6 +16,7 @@ export function createMusicSearch({ el, kindLabels, renderResults, fetchSearch }
     try {
       const response = await fetchSearch(`/api/music/search?${new URLSearchParams({ q: query, type })}`, { cache: "no-store" });
       const result = await response.json();
+      if (run !== latest) return;
       if (!response.ok) throw new Error(result.error || "Search is unavailable.");
       // Accept both response shapes: a server process started before the typed
       // search shipped still answers with { tracks }.
@@ -35,6 +38,7 @@ export function createMusicSearch({ el, kindLabels, renderResults, fetchSearch }
         : "Nothing matched.";
       renderResults(results, query);
     } catch (error) {
+      if (run !== latest) return;
       el("#music-search-status").textContent = error.message || "Search failed.";
       el("#music-results").replaceChildren();
     }

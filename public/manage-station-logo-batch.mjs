@@ -41,7 +41,10 @@ export function wireManageStationLogoBatch({ el, catalog, request, stationImages
       status.textContent = `${position + 1} of ${targets.length} · ${station.name}`;
       try {
         const image = await stationImages.findAndUpload({ name: station.name, url: station.url, website: station.website || "" }, signal);
-        const updated = await request(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, "PUT", { ...station, image });
+        // The list may have changed while the logo downloaded: save onto the latest copy.
+        const current = catalog.getStations()[genre]?.find((item) => item.id === station.id);
+        if (!current) throw new Error("This station was changed or removed.");
+        const updated = await request(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, "PUT", { ...current, image });
         catalog.setStations(updated);
         imported++;
       } catch (error) {

@@ -12,6 +12,7 @@ let iframePromise;
 let metadataAvailable = null;
 let iframeQueueKey = "";
 let queueSync = 0;
+let queueLoad = 0;
 let hostSyncBlocked = true;
 let preparingVideoId = "";
 let resumeAfterPrepare = false;
@@ -130,12 +131,12 @@ function renderList(element, items, mode) {
       actions.append(button);
     };
     if (mode === "results") {
-      action("Play", () => { queueCleared = false; queue = [item, ...queue]; renderQueue(); playAt(0); });
-      action("Add", () => { queueCleared = false; queue.push(item); renderQueue(); say(`Added “${item.title}” to the queue.`); });
+      action("Play", () => { queueLoad++; queueCleared = false; queue = [item, ...queue]; renderQueue(); playAt(0); });
+      action("Add", () => { queueLoad++; queueCleared = false; queue.push(item); renderQueue(); say(`Added “${item.title}” to the queue.`); });
       action("Add to playlist", () => addToSelectedPlaylist(item));
     } else if (mode === "playlist-results") {
       action("Show songs", () => showYoutubePlaylist(item.id, item.title));
-      action("Play", async () => { await showYoutubePlaylist(item.id, item.title); if (queue.length) playAt(0); });
+      action("Play", async () => { if (await showYoutubePlaylist(item.id, item.title) && queue.length) playAt(0); });
     } else {
       action("Play", () => playAt(index));
       action("+ Playlist", () => addToSelectedPlaylist(item));
@@ -411,6 +412,7 @@ function clearSearchResults() {
 
 
 async function loadYoutubePlaylist(list) {
+  const run = ++queueLoad;
   try {
     queueCleared = false;
     current = -1;
@@ -422,6 +424,7 @@ async function loadYoutubePlaylist(list) {
     renderQueue();
     const embed = await ensureIframePlayer();
     await stopHostVideo();
+    if (run !== queueLoad) return;
     if (window.MyMusicsPlayback?.isHost) {
       embed.mute();
       hostSyncBlocked = false;
@@ -438,6 +441,7 @@ async function loadYoutubePlaylist(list) {
 }
 
 async function showYoutubePlaylist(list, title) {
+  const run = ++queueLoad;
   queueCleared = false;
   queue = [];
   loadedPlaylistId = "";
@@ -446,24 +450,31 @@ async function showYoutubePlaylist(list, title) {
   try {
     say(`Loading songs from “${title}”…`);
     const data = await request(`/api/videos/playlist-items?id=${encodeURIComponent(list)}`);
-    queue = await addDurations(data.items);
+    const items = await addDurations(data.items);
+    if (run !== queueLoad) return false;
+    queue = items;
     current = -1;
     iframeQueueKey = "";
     $("#queue-heading").textContent = title;
     renderQueue();
     say(`Loaded ${queue.length} songs from “${title}”.`);
-  } catch (error) { say(error.message); }
+    return true;
+  } catch (error) { if (run === queueLoad) say(error.message); }
+  return false;
 }
 
 async function loadSavedPlaylist(selected, play = false) {
+  const run = ++queueLoad;
   queueCleared = true;
   queueSync++;
   iframeQueueKey = "";
   iframePlayer?.stopVideo?.();
   iframePlayer?.clearVideo?.();
   await stopHostVideo();
+  const items = await addDurations(selected.items.map((item) => ({ ...item })));
+  if (run !== queueLoad) return;
   current = -1;
-  queue = await addDurations(selected.items.map((item) => ({ ...item })));
+  queue = items;
   loadedPlaylistId = selected.id;
   queueCleared = false;
   clearSearchResults();
@@ -557,6 +568,7 @@ $("#video-load-playlist").addEventListener("submit", async (event) => {
     const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v");
     if (!list && !id) throw new Error("This link has no video or playlist ID.");
     if (list) { await loadYoutubePlaylist(list); return; }
+    queueLoad++;
     iframeQueueKey = "";
     queue = [{ id, title: "Loading title…", artist: "Loading artist…" }];
     loadedPlaylistId = "";
@@ -584,6 +596,7 @@ $("#play-video-playlist").addEventListener("click", () => {
 });
 
 $("#clear-video-queue").addEventListener("click", async () => {
+  const run = ++queueLoad;
   queueCleared = true;
   queueSync++;
   iframeQueueKey = "";
@@ -593,6 +606,7 @@ $("#clear-video-queue").addEventListener("click", async () => {
   iframePlayer?.stopVideo?.();
   iframePlayer?.clearVideo?.();
   await stopHostVideo();
+  if (run !== queueLoad) return;
   $("#queue-heading").textContent = "Queue";
   $("#video-title").textContent = "Choose a video";
   $("#video-author").textContent = "";

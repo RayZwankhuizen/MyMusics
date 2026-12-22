@@ -4,6 +4,7 @@ export function createMusicHostPlayback({ state, deckState, resolveIncomingDeck,
   let deckStatusAt = 0;
   let hostActiveType = "";
   let endedTrack = "";
+  let latestRequest = 0;
 
   function getDeckStatus() {
     if (!deckStatus || hostActiveType !== "music") return null;
@@ -35,12 +36,21 @@ export function createMusicHostPlayback({ state, deckState, resolveIncomingDeck,
     deckState.decks.a.pause(); deckState.decks.b.pause(); deckState.decks.a.hidden = true; deckState.decks.b.hidden = true;
     const fadeSeconds = naturalFadeIn ? naturalFadeDuration : crossfadeDuration ?? state.fadeSeconds;
     musicEqualizer.autoPreset(track);
-    const response = await fetch("/api/host-player/music", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ equalizer: hostEqualizerSettings(), id: track.id, deck: incomingKey, crossfade, naturalFadeIn, fadeSeconds, volume: Math.round(deckState.volume * 100) }) });
-    const result = await response.json();
-    if (!response.ok) {
-      setStatus(result.error || "HOST AUDIO UNAVAILABLE");
+    const request = ++latestRequest;
+    let response;
+    let result;
+    try {
+      response = await fetch("/api/host-player/music", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ equalizer: hostEqualizerSettings(), id: track.id, deck: incomingKey, crossfade, naturalFadeIn, fadeSeconds, volume: Math.round(deckState.volume * 100) }) });
+      result = await response.json();
+    } catch {
+      response = null;
+    }
+    // A newer track was chosen meanwhile; its answer decides what is shown.
+    if (request !== latestRequest) return;
+    if (!response?.ok) {
+      setStatus(result?.error || "HOST AUDIO UNAVAILABLE");
       window.dispatchEvent(new Event("mymusics:host-status-needed"));
-      return;
+      return false;
     }
     window.MyMusicsPlayback?.setHostSession(result.sessionId);
     hostActiveType = "music";

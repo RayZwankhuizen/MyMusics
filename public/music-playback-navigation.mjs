@@ -15,7 +15,7 @@ export function createMusicPlaybackNavigation({ state, deckState, deckTransition
     state.history = [];
     state.queue = rest;
     deckState.activeDeck = "a";
-    await playTrack(first);
+    if (await playTrack(first) === false) state.queue.unshift(first);
   }
 
   async function startRadio(track) {
@@ -29,11 +29,19 @@ export function createMusicPlaybackNavigation({ state, deckState, deckTransition
     await playTrack(track);
   }
 
+  async function playQueued(transition) {
+    const track = state.queue.shift();
+    const played = await playTrack(track, transition);
+    // Keep the track for another attempt when it could not start.
+    if (played === false) state.queue.unshift(track);
+    return played;
+  }
+
   async function next({ naturalFadeIn = false, naturalFadeDuration = 0, crossfadeDuration = null } = {}) {
     const transition = { naturalFadeIn, naturalFadeDuration, crossfadeDuration };
-    if (state.queue.length) return playTrack(state.queue.shift(), transition);
+    if (state.queue.length) return playQueued(transition);
     await fillQueue(true);
-    if (state.queue.length) return playTrack(state.queue.shift(), transition);
+    if (state.queue.length) return playQueued(transition);
     if (naturalFadeIn || crossfadeDuration !== null) setNaturalFadeStartedTrack("");
     setStatus("QUEUE EMPTY");
   }

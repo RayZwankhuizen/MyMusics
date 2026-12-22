@@ -38,12 +38,12 @@ export function createRadioStationCatalog({ onChange, onFavoriteStatus }) {
     const station = stations[genre]?.[index];
     if (!station) return Promise.reject(new Error("Station not found."));
     const pending = favoriteWrites.then(async () => {
-      const currentIndex = stations[genre]?.findIndex(({ name, url }) => name === station.name && url === station.url) ?? -1;
+      const currentIndex = stations[genre]?.findIndex(({ id, name, url }) => id === station.id && name === station.name && url === station.url) ?? -1;
       if (currentIndex < 0) throw new Error("Station not found. Refresh the station list and try again.");
       const response = await fetch(`/api/genres/${encodeURIComponent(genre)}/stations/${currentIndex}/favorite`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ favorite, name: station.name, url: station.url })
+        body: JSON.stringify({ favorite, id: station.id })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not update favorite.");

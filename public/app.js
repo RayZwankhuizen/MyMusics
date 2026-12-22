@@ -66,9 +66,9 @@ const radioEqualizer = createRadioEqualizerController({
   isHostOutput: () => window.MyMusicsPlayback?.isHost,
   streamUrl: radioStreamUrl,
   replaceAudio: radioAudioOutput.replace,
-  onStationUpdated: (updated, index, genre) => {
+  onStationUpdated: (updated, id, genre) => {
     stationCatalog.setStations(updated);
-    activeStation = stationCatalog.stations[genre][index];
+    activeStation = stationCatalog.stations[genre]?.find((station) => station.id === id) || activeStation;
   }
 });
 const hlsPlayback = createRadioHlsPlayback({

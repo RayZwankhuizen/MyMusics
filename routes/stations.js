@@ -3,14 +3,29 @@ const crypto = require("node:crypto");
 const { fetchPublicUrl, logoCandidates, radioBrowserSearch, matchingLogoStations, stationWebsiteCandidates, dynamicLogoCandidates, logoStationSearches, sharedHomepageLogos } = require("./station-discovery");
 
 module.exports = function registerStationRoutes(app, { storage }) {
-  let stations = storage.readStations();
+  // Every station has a stable id, so edits and deletes hit the intended station
+  // even when another screen has changed the list in the meantime.
+  function withIds(groups) {
+    const used = new Set();
+    for (const [genre, list] of Object.entries(groups)) {
+      for (const station of list) {
+        // Derived from the station itself, so it survives a restart before the first save.
+        if (typeof station.id !== "string" || !station.id) station.id = crypto.createHash("sha1").update(`${genre}\0${station.name}\0${station.url}`).digest("hex");
+        if (used.has(station.id)) station.id = crypto.randomUUID();
+        used.add(station.id);
+      }
+    }
+    return groups;
+  }
+
+  let stations = withIds(storage.readStations());
 
   app.get("/stations", (_req, res) => res.json(stations));
 
   function commit(next, res) {
     try {
       const oldImages = new Set(Object.values(stations).flat().map((station) => station.image).filter(Boolean));
-      storage.writeStations(next);
+      storage.writeStations(withIds(next));
       stations = next;
       const usedImages = new Set(Object.values(stations).flat().map((station) => station.image).filter(Boolean));
       storage.removeUnusedStationImages(oldImages, usedImages);
@@ -19,6 +34,20 @@ module.exports = function registerStationRoutes(app, { storage }) {
       console.error("Could not save stations:", error.message);
       res.status(500).json({ error: "Could not save station settings." });
     }
+  }
+
+  function locate(req, res) {
+    const { genre } = req.params;
+    if (!Object.hasOwn(stations, genre)) {
+      res.status(404).json({ error: "Genre not found." });
+      return null;
+    }
+    const index = stations[genre].findIndex((station) => station.id === req.body?.id);
+    if (index < 0) {
+      res.status(409).json({ error: "The station list changed. Refresh and try again." });
+      return null;
+    }
+    return { genre, index };
   }
 
   function validGenre(value) {
@@ -189,7 +218,7 @@ module.exports = function registerStationRoutes(app, { storage }) {
         if (++total > 10000) return res.status(400).json({ error: "The import can contain at most 10,000 stations." });
         const result = stationFrom(value);
         if (result.error) return res.status(400).json({ error: `Genre “${genre}”, station ${index + 1}: ${result.error}` });
-        imported[genre.trim()].push(result.station);
+        imported[genre.trim()].push({ ...result.station, id: value.id });
       }
     }
     commit(imported, res);
@@ -205,7 +234,7 @@ module.exports = function registerStationRoutes(app, { storage }) {
   app.put("/api/genres/:genre", (req, res) => {
     const oldName = req.params.genre;
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
-    if (!(oldName in stations)) return res.status(404).json({ error: "Genre not found." });
+    if (!Object.hasOwn(stations, oldName)) return res.status(404).json({ error: "Genre not found." });
     if (!validGenre(name)) return res.status(400).json({ error: "Enter a genre name (up to 40 characters)." });
     if (name.toLowerCase() !== oldName.toLowerCase() && Object.keys(stations).some((genre) => genre.toLowerCase() === name.toLowerCase())) return res.status(409).json({ error: "That genre already exists." });
     const next = {};
@@ -214,7 +243,7 @@ module.exports = function registerStationRoutes(app, { storage }) {
   });
 
   app.delete("/api/genres/:genre", (req, res) => {
-    if (!(req.params.genre in stations)) return res.status(404).json({ error: "Genre not found." });
+    if (!Object.hasOwn(stations, req.params.genre)) return res.status(404).json({ error: "Genre not found." });
     const next = { ...stations };
     delete next[req.params.genre];
     commit(next, res);
@@ -222,21 +251,21 @@ module.exports = function registerStationRoutes(app, { storage }) {
 
   app.post("/api/genres/:genre/stations", (req, res) => {
     const genre = req.params.genre;
-    if (!(genre in stations)) return res.status(404).json({ error: "Genre not found." });
+    if (!Object.hasOwn(stations, genre)) return res.status(404).json({ error: "Genre not found." });
     const result = stationFrom(req.body);
     if (result.error) return res.status(400).json({ error: result.error });
     commit({ ...stations, [genre]: [...stations[genre], result.station] }, res);
   });
 
   app.put("/api/genres/:genre/stations/:index", (req, res) => {
-    const { genre } = req.params;
-    const targetGenre = typeof req.body?.genre === "string" ? req.body.genre.trim() : genre;
-    const index = Number(req.params.index);
-    if (!(genre in stations)) return res.status(404).json({ error: "Genre not found." });
-    if (!(targetGenre in stations)) return res.status(400).json({ error: "Choose an existing destination genre." });
-    if (!Number.isInteger(index) || index < 0 || index >= stations[genre].length) return res.status(404).json({ error: "Station not found." });
+    const found = locate(req, res);
+    if (!found) return;
+    const { genre, index } = found;
+    const targetGenre = typeof req.body.genre === "string" ? req.body.genre.trim() : genre;
+    if (!Object.hasOwn(stations, targetGenre)) return res.status(400).json({ error: "Choose an existing destination genre." });
     const result = stationFrom(req.body);
     if (result.error) return res.status(400).json({ error: result.error });
+    result.station.id = stations[genre][index].id;
     if (req.body?.favorite === undefined) result.station.favorite = stations[genre][index].favorite === true;
     if (req.body?.speechReleaseDelaySeconds === undefined) result.station.speechReleaseDelaySeconds = stations[genre][index].speechReleaseDelaySeconds ?? 3;
     if (targetGenre === genre) {
@@ -252,26 +281,19 @@ module.exports = function registerStationRoutes(app, { storage }) {
   });
 
   app.delete("/api/genres/:genre/stations/:index", (req, res) => {
-    const { genre } = req.params;
-    const index = Number(req.params.index);
-    if (!(genre in stations)) return res.status(404).json({ error: "Genre not found." });
-    if (!Number.isInteger(index) || index < 0 || index >= stations[genre].length) return res.status(404).json({ error: "Station not found." });
+    const found = locate(req, res);
+    if (!found) return;
+    const { genre, index } = found;
     commit({ ...stations, [genre]: stations[genre].filter((_station, i) => i !== index) }, res);
   });
 
   app.patch("/api/genres/:genre/stations/:index/favorite", (req, res) => {
-    const { genre } = req.params;
-    const index = Number(req.params.index);
-    if (!(genre in stations)) return res.status(404).json({ error: "Genre not found." });
-    if (!Number.isInteger(index) || index < 0 || index >= stations[genre].length) return res.status(404).json({ error: "Station not found." });
-    if (typeof req.body?.favorite !== "boolean") return res.status(400).json({ error: "Favorite must be true or false." });
-    const station = stations[genre][index];
-    if ((req.body.name !== undefined && req.body.name !== station.name)
-        || (req.body.url !== undefined && req.body.url !== station.url)) {
-      return res.status(409).json({ error: "The station list changed. Refresh and try again." });
-    }
+    const found = locate(req, res);
+    if (!found) return;
+    if (typeof req.body.favorite !== "boolean") return res.status(400).json({ error: "Favorite must be true or false." });
+    const { genre, index } = found;
     const list = [...stations[genre]];
-    list[index] = { ...station, favorite: req.body.favorite };
+    list[index] = { ...list[index], favorite: req.body.favorite };
     commit({ ...stations, [genre]: list }, res);
   });
   return () => stations;

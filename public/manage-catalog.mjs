@@ -4,6 +4,7 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
   let stations = {};
   let selectedGenre = "";
   let addingFromDirectory = false;
+  let editingId = "";
   const route = (genre, suffix = "") => `/api/genres/${encodeURIComponent(genre)}${suffix}`;
   const genres = () => Object.keys(stations);
 
@@ -23,7 +24,7 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
     onFavorite: async (index, station, button) => {
       button.disabled = true;
       try {
-        stations = await request(`${route(selectedGenre)}/stations/${index}/favorite`, "PATCH", { favorite: station.favorite !== true });
+        stations = await request(`${route(selectedGenre)}/stations/${index}/favorite`, "PATCH", { favorite: station.favorite !== true, id: station.id });
         notice(station.favorite === true ? `${station.name} removed from Favorites.` : `${station.name} added to Favorites.`);
         render();
       } catch (error) { button.disabled = false; notice(error.message, true); }
@@ -36,6 +37,7 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
 
   function resetForm() {
     addingFromDirectory = false;
+    editingId = "";
     el("#station-dialog").close();
     el("#station-form-error").hidden = true;
     streamFinder.reset();
@@ -53,6 +55,7 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
     resetForm();
     const station = stations[selectedGenre][index];
     el("#station-index").value = index;
+    editingId = station.id;
     el("#station-name").value = station.name;
     el("#station-genre").value = selectedGenre;
     el("#station-website").value = station.website || "";
@@ -141,7 +144,8 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
       speechVolumePercent: Number(el("#speech-volume-percent").value),
       speechReleaseDelaySeconds: el("#speech-release-delay").valueAsNumber,
       genre: el("#station-genre").value,
-      image: stationImages.image()
+      image: stationImages.image(),
+      ...(index === "" ? {} : { id: editingId })
     };
     const sourceGenre = selectedGenre;
     const returnToDirectory = addingFromDirectory;
@@ -196,7 +200,7 @@ export function createManageCatalog({ el, request, notice, stationImages, stream
   async function deleteStation(index, name) {
     if (!confirm(`Delete “${name}”?`)) return;
     try {
-      stations = await request(route(selectedGenre, `/stations/${index}`), "DELETE");
+      stations = await request(route(selectedGenre, `/stations/${index}`), "DELETE", { id: stations[selectedGenre]?.[index]?.id });
       notice(`“${name}” deleted.`);
       render();
     } catch (error) { notice(error.message, true); }

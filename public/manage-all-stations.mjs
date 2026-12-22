@@ -30,7 +30,7 @@ export function wireManageAllStations({ el, catalog, request }) {
         if (!confirm(`Delete “${station.name}” from ${genre}?`)) return;
         remove.disabled = true;
         try {
-          const updated = await request(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, "DELETE");
+          const updated = await request(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, "DELETE", { id: station.id });
           catalog.setStations(updated);
           catalog.render();
           status.textContent = `Deleted “${station.name}” from ${genre}.`;

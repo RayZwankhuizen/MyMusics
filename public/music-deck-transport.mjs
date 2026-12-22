@@ -2,7 +2,9 @@ export function createMusicDeckTransport({ state, deckState, isHostOutput, getHo
   const { decks, deckTracks, armDropped } = deckState;
   async function playDeck(key) {
     let track = deckTracks[key] || (key === deckState.activeDeck ? state.current : null);
+    let fromQueue = false;
     if (!track && state.queue.length) {
+      fromQueue = true;
       track = state.queue.shift();
       armDropped[key] = false;
       deckTracks[key] = track;
@@ -10,8 +12,15 @@ export function createMusicDeckTransport({ state, deckState, isHostOutput, getHo
     }
     if (!track?.id) return;
     const queuedIndex = state.queue.findIndex((queued) => queued.id === track.id);
-    if (queuedIndex >= 0) state.queue.splice(queuedIndex, 1);
-    await playTrack(track, { record: false, targetKey: key });
+    if (queuedIndex >= 0) {
+      fromQueue = true;
+      state.queue.splice(queuedIndex, 1);
+    }
+    if (await playTrack(track, { record: false, targetKey: key }) !== false || !fromQueue) return;
+    // The host did not start it: put it back instead of losing it.
+    if (deckTracks[key]?.id === track.id) deckTracks[key] = null;
+    state.queue.unshift(track);
+    renderQueue();
   }
 
   function pauseDeck(key) {

@@ -4,8 +4,7 @@ export function createMusicTrackPlayback({ state, deckState, isHostOutput, hostP
   async function playTrack(track, { record = true, targetKey = null, naturalFadeIn = false, naturalFadeDuration = 0, crossfadeDuration = null } = {}) {
     if (!track?.id) return;
     if (isHostOutput()) {
-      await hostPlayback.playTrack(track, { record, targetKey, naturalFadeIn, naturalFadeDuration, crossfadeDuration });
-      return;
+      return hostPlayback.playTrack(track, { record, targetKey, naturalFadeIn, naturalFadeDuration, crossfadeDuration });
     }
     deckState.decks.a.hidden = false;
     deckState.decks.b.hidden = false;

@@ -22,7 +22,7 @@ export function createRadioStationManagement({ getStations, setStations, getActi
   function open(genre, index) {
     const station = getStations()[genre]?.[index];
     if (!station) return;
-    editing = { genre, index, url: station.url };
+    editing = { genre, index, id: station.id, url: station.url };
     nameInput.value = station.name;
     urlInput.value = station.url;
     typeInput.value = station.type || "mp3";
@@ -41,9 +41,12 @@ export function createRadioStationManagement({ getStations, setStations, getActi
   document.querySelector("#station-edit-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!editing) return;
-    const { genre, index } = editing;
-    const station = getStations()[genre]?.[index];
-    if (!station) return;
+    const { genre, index, id } = editing;
+    const station = getStations()[genre]?.find((item) => item.id === id);
+    if (!station) {
+      message.textContent = "This station changed. Close this window and try again.";
+      return;
+    }
     const name = nameInput.value.trim();
     const url = urlInput.value.trim();
     const type = typeInput.value;
@@ -70,7 +73,7 @@ export function createRadioStationManagement({ getStations, setStations, getActi
     if (deleting || !station || !confirm(`Delete “${station.name}”? This cannot be undone.`)) return false;
     deleting = true;
     try {
-      const updated = await request(genre, index, "DELETE");
+      const updated = await request(genre, index, "DELETE", { id: station.id });
       setStations(updated);
       refreshStations();
       document.querySelector("#favorite-status").textContent = `“${station.name}” deleted.`;

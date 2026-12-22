@@ -152,6 +152,9 @@ test("station routes validate, persist, and expose edits", async (t) => {
 
   const station = { name: "Local FM", url: "https://radio.example/stream", type: "mp3" };
   const stationPath = "/api/genres/Jazz/stations/0";
+  const { id } = added.body.Jazz[0];
+  assert.ok(id);
+  station.id = id;
   const updated = await request(base, stationPath, {
     method: "PUT", body: { ...station, speechReleaseDelaySeconds: 0 }
   });
@@ -170,20 +173,24 @@ test("station routes validate, persist, and expose edits", async (t) => {
   assert.equal(invalid.status, 400);
 
   const favorite = await request(base, "/api/genres/Jazz/stations/0/favorite", {
-    method: "PATCH", body: { favorite: true }
+    method: "PATCH", body: { favorite: true, id }
   });
   assert.equal(favorite.body.Jazz[0].favorite, true);
   assert.equal((await request(base, "/stations")).body.Jazz[0].favorite, true);
   await request(base, "/api/genres/Jazz/stations", {
     method: "POST", body: { name: "Other FM", url: "https://radio.example/other", type: "mp3" }
   });
-  const wrongStation = await request(base, `${stationPath}/favorite`, {
-    method: "PATCH", body: { name: "Other FM", url: "https://radio.example/other", favorite: false }
-  });
-  assert.equal(wrongStation.status, 409);
-  assert.equal((await request(base, "/stations")).body.Jazz[0].favorite, true);
-  await request(base, `${stationPath}/favorite`, { method: "PATCH", body: { favorite: false } });
-  await request(base, "/api/genres/Jazz/stations/1/favorite", { method: "PATCH", body: { favorite: true } });
+  const otherId = (await request(base, "/stations")).body.Jazz[1].id;
+  assert.notEqual(otherId, id);
+  // A stale or missing id never changes whatever now sits at that position.
+  for (const body of [{ id: "gone" }, {}]) {
+    assert.equal((await request(base, stationPath, { method: "DELETE", body })).status, 409);
+    assert.equal((await request(base, stationPath, { method: "PUT", body: { ...station, ...body, id: body.id } })).status, 409);
+  }
+  assert.equal((await request(base, "/api/genres/constructor/stations/0", { method: "DELETE", body: { id } })).status, 404);
+  // The id wins over the position in the address.
+  await request(base, `${stationPath}/favorite`, { method: "PATCH", body: { favorite: false, id } });
+  await request(base, `${stationPath}/favorite`, { method: "PATCH", body: { favorite: true, id: otherId } });
   const refreshed = await request(base, "/stations");
   assert.deepEqual(refreshed.body.Jazz.map(({ name, favorite }) => [name, favorite]),
     [["Local FM", false], ["Other FM", true]]);

@@ -47,7 +47,7 @@ export function wireRadioSpeechVolumeSettings({ getStation, getStations, setStat
       const updated = await response.json();
       if (!response.ok) throw new Error(updated.error || "Could not save this setting.");
       setStations(updated);
-      const updatedStation = updated[genre][index];
+      const updatedStation = updated[genre].find((item) => item.id === station.id);
       setActiveStation(updatedStation, genre);
       if (updatedStation.speechVolumePercent !== percent) throw new Error(`Server kept ${updatedStation.speechVolumePercent ?? 30}%; refresh MyMusics before trying again.`);
       if ((updatedStation.speechReleaseDelaySeconds ?? 3) !== delaySeconds) throw new Error("Server did not save the recovery delay. Refresh MyMusics before trying again.");

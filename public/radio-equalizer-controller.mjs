@@ -37,7 +37,7 @@ export function createRadioEqualizerController({ getAudio, getStation, getStatio
       });
       const updated = await response.json();
       if (!response.ok) throw new Error(updated.error || "Could not save this station preset.");
-      onStationUpdated(updated, index, genre);
+      onStationUpdated(updated, station.id, genre);
       document.querySelector("#equalizer-status").textContent = `Preset saved for ${getStation().name}.`;
     } catch (error) { document.querySelector("#equalizer-status").textContent = error.message; }
   }
