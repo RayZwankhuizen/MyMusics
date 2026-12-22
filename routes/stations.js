@@ -19,6 +19,10 @@ module.exports = function registerStationRoutes(app, { storage }) {
   }
 
   let stations = withIds(storage.readStations());
+  // A logo that is not on this server would also block saving its station.
+  for (const station of Object.values(stations).flat()) {
+    if (station.image && !storage.hasStationImage(station.image)) delete station.image;
+  }
 
   app.get("/stations", (_req, res) => res.json(stations));
 
@@ -266,6 +270,8 @@ module.exports = function registerStationRoutes(app, { storage }) {
     const result = stationFrom(req.body);
     if (result.error) return res.status(400).json({ error: result.error });
     result.station.id = stations[genre][index].id;
+    const preset = stations[genre][index].equalizerPreset;
+    if (req.body.equalizerPreset === undefined && preset) result.station.equalizerPreset = preset;
     if (req.body?.favorite === undefined) result.station.favorite = stations[genre][index].favorite === true;
     if (req.body?.speechReleaseDelaySeconds === undefined) result.station.speechReleaseDelaySeconds = stations[genre][index].speechReleaseDelaySeconds ?? 3;
     if (targetGenre === genre) {

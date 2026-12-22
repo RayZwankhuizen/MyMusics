@@ -141,12 +141,21 @@ export function createMusicQueueOperations({ state, deckState, el, renderQueue, 
     if (enabled) shuffleQueue();
   }
 
+  let pendingFill = null;
+
   async function fillQueue(force = false) {
-    if (state.filling || !state.configured) return;
+    if (state.filling) {
+      // A forced caller needs the tracks, so wait for the refill that is running.
+      while (force && state.filling) await pendingFill;
+      return;
+    }
+    if (!state.configured) return;
     if (!force && state.queue.length >= 3) return;
     if (!state.autoDj?.seed?.id) return;
     const autoDj = state.autoDj;
     state.filling = true;
+    let done;
+    pendingFill = new Promise((resolve) => { done = resolve; });
     try {
       const params = new URLSearchParams({
         seed: autoDj.seed.id,
@@ -183,6 +192,7 @@ export function createMusicQueueOperations({ state, deckState, el, renderQueue, 
     } finally {
       state.filling = false;
       if (state.autoDj && state.autoDj !== autoDj) void fillQueue(true);
+      done();
     }
   }
 

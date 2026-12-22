@@ -128,9 +128,17 @@ write_status restarting "$TAG" "Restarting MyMusics."
 FAIL_MESSAGE="Updated files failed the startup health check; the previous version was restored."
 systemctl restart mymusics.service
 systemctl is-active --quiet mymusics.service
+# /etc/mymusics/mymusics.env may move the server; the update unit loads it too.
+case "${HOST:-0.0.0.0}" in
+  0.0.0.0) health_host=127.0.0.1 ;;
+  ::) health_host='[::1]' ;;
+  *:*) health_host="[$HOST]" ;;
+  *) health_host=$HOST ;;
+esac
+health_url="http://$health_host:${PORT:-6565}/health"
 healthy=0
 for _ in {1..960}; do
-  if health=$(curl -fsS --connect-timeout 2 --max-time 3 http://127.0.0.1:6565/health 2>/dev/null); then
+  if health=$(curl -fsS --connect-timeout 2 --max-time 3 "$health_url" 2>/dev/null); then
     if printf '%s' "$health" | EXPECTED_VERSION="$TAG" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const h=JSON.parse(s);if(h.status==="ok"&&h.version===process.env.EXPECTED_VERSION)process.exit(0)}catch{}process.exit(1)})'; then
       healthy=1
       break

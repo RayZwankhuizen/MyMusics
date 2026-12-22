@@ -172,7 +172,9 @@ module.exports = function createJellyfinCatalog({ getJson }) {
           ]).then(([albumCount, trackCount]) => ({ albumCount, trackCount }));
           genreCountCache.set(genre.title, counts);
         }
-        results[index] = { ...genre, ...await counts };
+        const result = await counts;
+        if (result.albumCount === null || result.trackCount === null) genreCountCache.delete(genre.title);
+        results[index] = { ...genre, ...result };
       }
     }));
     return results;

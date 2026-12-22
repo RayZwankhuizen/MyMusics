@@ -7,6 +7,7 @@
   let picker;
   let hostSessionId = "";
   let hostHeartbeat;
+  let availabilityRetry;
 
   function setHostSession(sessionId) {
     hostSessionId = sessionId || "";
@@ -64,16 +65,22 @@
     renderPicker();
   }
   async function refreshHostAvailability() {
-    let available = false;
+    let available;
     try {
       const response = await fetch("/api/host-player/mpv", { cache: "no-store" });
       if (!response.ok) throw new Error("Could not check MPV availability.");
       available = (await response.json()).installed === true;
-    } catch {}
+    } catch {
+      // Unknown: keep what we had and look again shortly.
+      clearTimeout(availabilityRetry);
+      availabilityRetry = setTimeout(refreshHostAvailability, 5_000);
+      return;
+    }
     const wasAvailable = hostAvailable;
     hostAvailable = available;
     if (!available && target === "host") {
-      setTarget("browser");
+      // Keep the saved choice, so the host returns once MPV is available again.
+      setTarget("browser", false);
       window.dispatchEvent(new Event("mymusics:playback-target-change"));
       return;
     }

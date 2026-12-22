@@ -191,6 +191,11 @@ test("station routes validate, persist, and expose edits", async (t) => {
   // The id wins over the position in the address.
   await request(base, `${stationPath}/favorite`, { method: "PATCH", body: { favorite: false, id } });
   await request(base, `${stationPath}/favorite`, { method: "PATCH", body: { favorite: true, id: otherId } });
+  const rock = await request(base, stationPath, { method: "PUT", body: { ...station, equalizerPreset: "rock" } });
+  assert.equal(rock.body.Jazz[0].equalizerPreset, "rock");
+  const renamed = await request(base, stationPath, { method: "PUT", body: { ...station, name: "Local FM" } });
+  assert.equal(renamed.body.Jazz[0].equalizerPreset, "rock", "an edit that omits the preset keeps it");
+
   const refreshed = await request(base, "/stations");
   assert.deepEqual(refreshed.body.Jazz.map(({ name, favorite }) => [name, favorite]),
     [["Local FM", false], ["Other FM", true]]);

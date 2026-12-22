@@ -95,3 +95,35 @@ test("a queued track stays in the queue when it cannot start", async () => {
 	await next();
 	assert.deepEqual(state.queue.map(({ id }) => id), ["two"]);
 });
+
+test("skipping during an AutoDJ refill waits for the tracks", async (t) => {
+	const { createMusicQueueOperations } = await import("../public/music-queue-operations.mjs");
+	let answer;
+	t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { answer = resolve; }));
+	const state = { queue: [], recent: [], configured: true, filling: false, autoDj: { seed: { id: "seed" }, mode: "" } };
+	const { fillQueue } = createMusicQueueOperations({ state, el: () => null, renderQueue: () => {}, recentArtists: () => [] });
+
+	const background = fillQueue();
+	let queuedWhenReady;
+	const skip = fillQueue(true).then(() => { queuedWhenReady = state.queue.length; });
+	await settle();
+	assert.equal(queuedWhenReady, undefined);
+	answer({ ok: true, json: async () => ({ tracks: [{ id: "next" }] }) });
+	await Promise.all([background, skip]);
+	assert.equal(queuedWhenReady, 1);
+});
+
+test("genre counts are asked again after Jellyfin failed", async () => {
+	const createJellyfinCatalog = require("../jellyfin-catalog");
+	let failing = true;
+	const catalog = createJellyfinCatalog({
+		getJson: async (pathname) => {
+			if (pathname === "/MusicGenres") return { Items: [{ Name: "Jazz" }] };
+			if (failing) throw new Error("offline");
+			return { TotalRecordCount: 3 };
+		},
+	});
+	assert.equal((await catalog.api.allGenres())[0].trackCount, null);
+	failing = false;
+	assert.equal((await catalog.api.allGenres())[0].trackCount, 3);
+});
