@@ -84,8 +84,12 @@
       window.dispatchEvent(new Event("mymusics:playback-target-change"));
       return;
     }
+    if (available && !wasAvailable && (target === "host" || read() === "host")) {
+      setTarget("host", false);
+      window.dispatchEvent(new Event("mymusics:playback-target-change"));
+      return;
+    }
     renderPicker();
-    if (available && !wasAvailable && target === "host") window.dispatchEvent(new Event("mymusics:playback-target-change"));
   }
   if (select) {
     select.value = target;

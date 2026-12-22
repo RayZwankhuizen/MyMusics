@@ -1,5 +1,5 @@
 import { createHostEqualizer } from "./host-equalizer.mjs";
-export function createRadioEqualizerController({ getAudio, getStation, getStationGenre, getStationIndex, getGeneration, isHostOutput, streamUrl, replaceAudio, onStationUpdated }) {
+export function createRadioEqualizerController({ getAudio, getStation, getStationGenre, getStationIndex, getGeneration, isHostOutput, startPlayback, replaceAudio, onStationUpdated }) {
   const bands = document.querySelector("#equalizer-bands");
   const preset = document.querySelector("#equalizer-preset");
   const panel = document.querySelector("#equalizer-panel");
@@ -33,7 +33,7 @@ export function createRadioEqualizerController({ getAudio, getStation, getStatio
       const response = await fetch(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...station, genre, equalizerPreset: name })
+        body: JSON.stringify({ ...station, favorite: undefined, genre, equalizerPreset: name })
       });
       const updated = await response.json();
       if (!response.ok) throw new Error(updated.error || "Could not save this station preset.");
@@ -116,8 +116,7 @@ export function createRadioEqualizerController({ getAudio, getStation, getStatio
       setEnabled(true);
       document.querySelector("#equalizer-status").textContent = "Adjust the bands from −12 to +12 dB.";
       if (autoplay) {
-        getAudio().src = streamUrl(station.url);
-        await getAudio().play();
+        if (await startPlayback(station) === false) throw new Error("Playback failed.");
       }
       draw();
       return true;
@@ -127,8 +126,7 @@ export function createRadioEqualizerController({ getAudio, getStation, getStatio
       reset();
       if (switchedAudio) replaceAudio();
       if (autoplay && switchedAudio && station === getStation() && generation === getGeneration()) {
-        getAudio().src = station.url;
-        getAudio().play().catch(() => {});
+        void startPlayback(station);
       }
       document.querySelector("#equalizer-status").textContent = "Equalizer unavailable; the radio stream continues without EQ.";
       return false;

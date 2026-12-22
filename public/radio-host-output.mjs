@@ -1,5 +1,5 @@
 import { hostEqualizerSettings } from "./host-equalizer.mjs";
-export function createRadioHostOutput({ getAudio, setStatus, isHostOutput }) {
+export function createRadioHostOutput({ getAudio, setStatus, isHostOutput, onPausedChange = () => {} }) {
   const controls = document.querySelector("#host-radio-controls");
   const toggle = document.querySelector("#host-radio-toggle");
   const status = document.querySelector("#host-radio-status");
@@ -59,13 +59,18 @@ export function createRadioHostOutput({ getAudio, setStatus, isHostOutput }) {
     paused = Boolean(value);
     if (paused) getAudio().pause();
     else getAudio().play().catch(() => {});
+    onPausedChange(paused);
     const response = await control(paused ? "pause" : "resume").catch(() => null);
     if (!response?.ok) return;
     toggle.textContent = paused ? "Resume" : "Pause";
     if (isHostOutput()) setStatus(paused ? "PAUSED" : "ON AIR", !paused);
   }
 
-  function togglePaused() { return setPaused(!paused); }
+  function togglePaused() {
+    // A browser stream that stopped by itself shows "play", so play it.
+    const stopped = !isHostOutput() && getAudio().paused;
+    return setPaused(stopped ? false : !paused);
+  }
 
   function stopForNavigation() {
     pageLeaving = true;

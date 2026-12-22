@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const test = require("node:test");
+const zlib = require("node:zlib");
 const { allowedHost } = require("../middleware/host");
 const { blockedAddress, fetchStream } = require("../routes/stream-fetch");
 
@@ -34,4 +35,27 @@ test("the stream proxy refuses this server and link-local addresses", async (t) 
 	t.after(() => delete process.env.MYMUSICS_ALLOW_LOCAL_STREAMS);
 	const response = await fetchStream(`http://127.0.0.1:${port}/`);
 	assert.equal(await response.text(), "secret");
+});
+
+test("the stream fetch gives up on a silent station and reads compressed replies", async (t) => {
+	const server = http.createServer((req, res) => {
+		if (req.url === "/silent") return;
+		if (req.url === "/stall") return void res.write("start");
+		assert.equal(req.headers.accept, "*/*");
+		res.writeHead(200, { "Content-Encoding": "gzip" });
+		res.end(zlib.gzipSync("#EXTINF:1,Artist - Title"));
+	});
+	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+	process.env.MYMUSICS_ALLOW_LOCAL_STREAMS = "true";
+	t.after(() => {
+		delete process.env.MYMUSICS_ALLOW_LOCAL_STREAMS;
+		server.closeAllConnections();
+		server.close();
+	});
+	const base = `http://127.0.0.1:${server.address().port}`;
+
+	await assert.rejects(fetchStream(`${base}/silent`, { idleTimeout: 100 }), /stopped sending/);
+	const stalled = await fetchStream(`${base}/stall`, { idleTimeout: 100 });
+	await assert.rejects(stalled.text());
+	assert.equal(await (await fetchStream(`${base}/list`)).text(), "#EXTINF:1,Artist - Title");
 });

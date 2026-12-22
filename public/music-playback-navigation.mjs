@@ -1,4 +1,6 @@
-export function createMusicPlaybackNavigation({ state, deckState, deckTransition, setNaturalFadeStartedTrack, playTrack, fillQueue, saveSeed, el, setStatus }) {
+export function createMusicPlaybackNavigation({ state, deckState, deckTransition, setNaturalFadeStartedTrack, playTrack, fillQueue, saveSeed, el, setStatus, renderQueue = () => {} }) {
+  let failedId = "";
+
   async function startFreshSequence(first, rest) {
     deckTransition.invalidate();
     for (const key of ["a", "b"]) {
@@ -15,7 +17,10 @@ export function createMusicPlaybackNavigation({ state, deckState, deckTransition
     state.history = [];
     state.queue = rest;
     deckState.activeDeck = "a";
-    if (await playTrack(first) === false) state.queue.unshift(first);
+    if (await playTrack(first) === false) {
+      state.queue.unshift(first);
+      renderQueue();
+    }
   }
 
   async function startRadio(track) {
@@ -32,8 +37,19 @@ export function createMusicPlaybackNavigation({ state, deckState, deckTransition
   async function playQueued(transition) {
     const track = state.queue.shift();
     const played = await playTrack(track, transition);
-    // Keep the track for another attempt when it could not start.
-    if (played === false) state.queue.unshift(track);
+    if (played !== false) {
+      failedId = "";
+      return played;
+    }
+    // Keep the track: try it once more, then move it behind the others.
+    if (failedId === track.id) {
+      state.queue.push(track);
+      failedId = "";
+    } else {
+      state.queue.unshift(track);
+      failedId = track.id;
+    }
+    renderQueue();
     return played;
   }
 

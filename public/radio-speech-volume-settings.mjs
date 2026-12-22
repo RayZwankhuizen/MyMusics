@@ -42,7 +42,7 @@ export function wireRadioSpeechVolumeSettings({ getStation, getStations, setStat
       const response = await fetch(`/api/genres/${encodeURIComponent(genre)}/stations/${index}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...station, genre, speechVolumePercent: percent, speechReleaseDelaySeconds: delaySeconds })
+        body: JSON.stringify({ ...station, favorite: undefined, genre, speechVolumePercent: percent, speechReleaseDelaySeconds: delaySeconds })
       });
       const updated = await response.json();
       if (!response.ok) throw new Error(updated.error || "Could not save this setting.");

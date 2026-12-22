@@ -29,4 +29,8 @@ test("a failed MPV check keeps the saved host output", async () => {
 	await listeners.focus();
 	assert.equal(window.MyMusicsPlayback.isHost, false);
 	assert.equal(saved.get("mymusics:playback-target"), "host");
+
+	reply = async () => ({ ok: true, json: async () => ({ installed: true }) });
+	await listeners.focus();
+	assert.equal(window.MyMusicsPlayback.isHost, true, "the host returns without a reload");
 });

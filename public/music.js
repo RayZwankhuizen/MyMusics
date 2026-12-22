@@ -312,7 +312,8 @@ const { startFreshSequence, startRadio, next } = createMusicPlaybackNavigation({
   fillQueue,
   saveSeed,
   el,
-  setStatus
+  setStatus,
+  renderQueue
 });
 const handleDeckEnded = createDeckEndedHandler({
   state, deckState,

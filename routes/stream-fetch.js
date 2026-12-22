@@ -3,7 +3,8 @@ const http = require("node:http");
 const https = require("node:https");
 const net = require("node:net");
 const os = require("node:os");
-const { Readable } = require("node:stream");
+const { pipeline, Readable } = require("node:stream");
+const zlib = require("node:zlib");
 
 // Station addresses are user input. LAN streams are fine, but the proxy must not
 // reach this server's own services or link-local addresses. BlockList also
@@ -36,7 +37,7 @@ function guardedLookup(hostname, options, callback) {
   });
 }
 
-function request(url, { headers, signal }, guard) {
+function request(url, { headers, signal, idleTimeout = 30_000 }, guard) {
   return new Promise((resolve, reject) => {
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
       return reject(new Error("Only HTTP or HTTPS stream addresses are supported."));
@@ -45,9 +46,29 @@ function request(url, { headers, signal }, guard) {
     // Node does not call lookup for an address that is already numeric.
     if (guard && net.isIP(literal) && blockedAddress(literal)) return reject(refused());
     const transport = url.protocol === "https:" ? https : http;
-    const outgoing = transport.get(url, { agent: false, headers, signal, ...(guard ? { lookup: guardedLookup } : {}) }, resolve);
+    let incoming;
+    const outgoing = transport.get(url, {
+      agent: false, signal, headers: { Accept: "*/*", "Accept-Encoding": "identity", ...headers },
+      ...(guard ? { lookup: guardedLookup } : {})
+    }, (response) => {
+      incoming = response;
+      resolve(response);
+    });
+    // A station that goes silent without closing must end, so the player can reconnect.
+    outgoing.setTimeout(idleTimeout, () => {
+      const stalled = new Error("The stream stopped sending data.");
+      incoming?.destroy(stalled);
+      outgoing.destroy(stalled);
+    });
     outgoing.on("error", reject);
   });
+}
+
+// Some servers compress although asked not to.
+function decoded(incoming) {
+  const decoders = { gzip: zlib.createGunzip, br: zlib.createBrotliDecompress, deflate: zlib.createInflate };
+  const create = decoders[String(incoming.headers["content-encoding"]).toLowerCase()];
+  return create ? pipeline(incoming, create(), () => {}) : incoming;
 }
 
 // Like fetch for a stream, but with every connection and redirect checked.
@@ -68,7 +89,10 @@ async function fetchStream(value, options = {}) {
     }
     const empty = [204, 205, 304].includes(status);
     if (empty) incoming.resume();
-    return new Response(empty ? null : Readable.toWeb(incoming), { status, headers });
+    const body = empty ? null : Readable.toWeb(decoded(incoming));
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    return new Response(body, { status, headers });
   }
   throw new Error("The stream redirected too many times.");
 }

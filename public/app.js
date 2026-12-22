@@ -64,7 +64,7 @@ const radioEqualizer = createRadioEqualizerController({
   getStationIndex: (station, genre) => stationCatalog.stations[genre]?.findIndex((item) => item.url === station.url) ?? -1,
   getGeneration: () => audioPlaybackGeneration,
   isHostOutput: () => window.MyMusicsPlayback?.isHost,
-  streamUrl: radioStreamUrl,
+  startPlayback: (station) => browserPlayback.play(station, false),
   replaceAudio: radioAudioOutput.replace,
   onStationUpdated: (updated, id, genre) => {
     stationCatalog.setStations(updated);
@@ -160,7 +160,7 @@ stationCatalog = createRadioStationCatalog({
   onChange: () => { renderGenreNav(); renderStations(); },
   onFavoriteStatus: (message) => { el("#favorite-status").textContent = message; }
 });
-const hostPlayerOutput = createRadioHostOutput({ getAudio: radioAudioOutput.getAudio, setStatus, isHostOutput: () => window.MyMusicsPlayback?.isHost === true });
+const hostPlayerOutput = createRadioHostOutput({ getAudio: radioAudioOutput.getAudio, setStatus, isHostOutput: () => window.MyMusicsPlayback?.isHost === true, onPausedChange: (paused) => browserPlayback.setPaused(paused) });
 function playStation(station, genre) { return stationPlayback.play(station, genre); }
 wireRadioPlayerBar({
   getAudio: radioAudioOutput.getAudio,

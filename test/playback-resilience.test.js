@@ -52,11 +52,21 @@ test("radio reconnects after a dropped stream, but not after a pause or station 
 	t.mock.timers.tick(60_000);
 	assert.equal(audio.plays, 3);
 
-	audio.onplay();
+	// The pause button: no pause event arrives from a stream that already failed.
+	playback.setPaused(false);
+	await settle();
+	assert.equal(audio.plays, 4, "play restarts a dropped stream");
+	audio.onerror();
+	playback.setPaused(true);
+	t.mock.timers.tick(60_000);
+	assert.equal(audio.plays, 4);
+
+	playback.setPaused(false);
+	await settle();
 	audio.onerror();
 	generation++;
 	t.mock.timers.tick(60_000);
-	assert.equal(audio.plays, 3);
+	assert.equal(audio.plays, 5);
 });
 
 test("an older music search cannot replace newer results", async () => {
@@ -91,9 +101,11 @@ test("a queued track stays in the queue when it cannot start", async () => {
 	});
 	await next();
 	assert.deepEqual(state.queue.map(({ id }) => id), ["one", "two"]);
+	await next();
+	assert.deepEqual(state.queue.map(({ id }) => id), ["two", "one"], "a second failure moves it back");
 	result = undefined;
 	await next();
-	assert.deepEqual(state.queue.map(({ id }) => id), ["two"]);
+	assert.deepEqual(state.queue.map(({ id }) => id), ["one"]);
 });
 
 test("skipping during an AutoDJ refill waits for the tracks", async (t) => {

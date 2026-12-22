@@ -5,6 +5,17 @@ export function createRadioBrowserPlayback({ getAudio, getGeneration, setStatus,
   let attemptGeneration = -1;
   let retryTimer = null;
   let userPaused = false;
+  let broken = false;
+  let resume = () => {};
+
+  // Called by the pause button: a dropped stream fires no usable pause event.
+  function setPaused(paused) {
+    userPaused = paused;
+    if (!paused) return resume();
+    if (retryTimer) setStatus("PAUSED");
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
 
   async function play(station, isHls) {
     const audio = getAudio();
@@ -12,13 +23,16 @@ export function createRadioBrowserPlayback({ getAudio, getGeneration, setStatus,
     clearTimeout(retryTimer);
     retryTimer = null;
     userPaused = false;
+    broken = false;
     if (generation !== attemptGeneration) {
       attemptGeneration = generation;
       attempts = 0;
     }
     const isStale = () => generation !== getGeneration() || audio !== getAudio();
     function reconnect() {
-      if (retryTimer || userPaused || isStale()) return;
+      if (isStale()) return;
+      broken = true;
+      if (retryTimer || userPaused) return;
       if (attempts >= retryDelays.length) {
         setStatus("STREAM UNAVAILABLE");
         return;
@@ -30,10 +44,16 @@ export function createRadioBrowserPlayback({ getAudio, getGeneration, setStatus,
       // Other error listeners run after this one; report the retry last.
       setTimeout(() => { if (retryTimer && !isStale()) setStatus("RECONNECTING TO LIVE RADIO"); }, 0);
     }
+    resume = () => {
+      if (!broken || isStale()) return;
+      attempts = 0;
+      void play(station, isHls);
+    };
     try {
       audio.pause();
       audio.onplaying = () => {
         attempts = 0;
+        broken = false;
         setStatus("ON AIR", true);
       };
       audio.onerror = () => {
@@ -65,5 +85,5 @@ export function createRadioBrowserPlayback({ getAudio, getGeneration, setStatus,
     }
   }
 
-  return Object.freeze({ play });
+  return Object.freeze({ play, setPaused });
 }
