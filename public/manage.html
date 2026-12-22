@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0D14">
+  <script>{const ua=navigator.userAgent||'';const actualSilk=/\bSilk(?:\/|\b)/i.test(ua);let emulateSilk=false,saved=null;try{emulateSilk=localStorage.getItem('mymusics:silk-emulation')==='true';saved=localStorage.getItem('mymusics:tv-mode')}catch{}const detectedTv=actualSilk||/\bAFT[A-Z0-9]*\b|\bKF[A-Z0-9]*\b|Fire TV|SmartTV/i.test(ua);const forceTv=new URLSearchParams(location.search).get('tv')==='1';document.documentElement.classList.toggle('silk-browser',actualSilk||emulateSilk);document.documentElement.classList.toggle('silk-emulated',emulateSilk&&!actualSilk);document.documentElement.classList.toggle('tv-mode',forceTv||(saved===null?detectedTv:saved==='true'));if(forceTv)try{localStorage.setItem('mymusics:tv-mode','true')}catch{}}</script>
+  <title>Manage — MyMusics</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/style.css?v=mode-switch-youtube-4">
+  <link rel="stylesheet" href="/manage.css">
+  <script type="module" src="/manage.js?v=station-country-1"></script>
+  <link rel="stylesheet" href="/app-theme.css?v=tv-toggle-fixed-1">
+  <link rel="stylesheet" href="/management-theme.css?v=bulk-delete-select-1">
+  <link rel="stylesheet" href="/manage-settings.css?v=youtube-api-settings-1">
+  <script defer src="/ui-dialogs.js?v=backdrop-1"></script>
+</head>
+<body class="management-page">
+  <div class="app-shell manage-shell">
+    <aside class="sidebar mode-sidebar" aria-label="MyMusics navigation">
+      <a class="brand mode-brand" href="/" aria-label="MyMusics home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>my<span class="brand-light">musics</span></span>
+      </a>
+      <nav class="mode-switch mode-switch-three" aria-label="Modes">
+        <a class="mode" href="/">Radio</a>
+        <a class="mode" href="/youtube.html">YouTube</a>
+        <a class="mode" href="/music.html">Music</a>
+      </nav>
+      <details class="manage-nav-group" open>
+      <summary>General</summary>
+      <nav class="sidebar-actions" aria-label="General settings">
+        <a class="sidebar-page" data-manage-section="general" href="/manage.html#general">General</a>
+        <a class="sidebar-page" data-manage-section="jellyfin-settings" href="/manage.html#jellyfin-settings">Jellyfin/YouTube</a>
+        <a class="sidebar-page" data-manage-section="host-audio-test" href="/manage.html#host-audio-test">Test</a>
+        <a class="sidebar-page" data-manage-section="browser-info" href="/manage.html#browser-info">Browser</a>
+        <a class="sidebar-page" data-manage-section="updates" href="/manage.html#updates">Updates</a>
+        <a class="sidebar-page" href="/help.html">Help</a>
+      </nav>
+      </details>
+      <details class="manage-nav-group">
+      <summary>Radio</summary>
+      <nav class="sidebar-actions" aria-label="Radio management">
+        <a class="sidebar-page" data-manage-section="stations" href="/manage.html#stations">Stations &amp; genres</a>
+      </nav>
+      </details>
+      <details class="manage-nav-group">
+      <summary>Music</summary>
+      <nav class="sidebar-actions" aria-label="Music management">
+        <a class="sidebar-page" data-manage-section="playlists" href="/manage.html#playlists">Playlists</a>
+        <a class="sidebar-page" data-manage-section="media-management" href="/manage.html#media-management">Media</a>
+        <a class="sidebar-page" data-manage-section="video-playlists" href="/manage.html#video-playlists">Video playlists</a>
+        <a class="sidebar-page" data-manage-section="music-genres" href="/manage.html#music-genres">Genres</a>
+      </nav>
+      </details>
+      <div class="sidebar-foot"><span class="live-dot"></span> Independent radio, everywhere</div>
+    </aside>
+
+    <main>
+      <header class="manage-page-heading"><p class="kicker">MyMusics</p><h1>Management</h1><p>Configure Jellyfin and YouTube, maintain your radio stations, and manage music files, genres, and playlists.</p></header>
+      <section class="manage-export panel" aria-label="Export saved data"><div><strong>Export playlists and radio stations</strong><p>Download local Music playlists, YouTube playlists, and radio stations as a JSON file.</p></div><button id="export-saved-data" class="station-edit-button" type="button">Export JSON</button><p id="export-saved-data-status" role="status" aria-live="polite"></p></section>
+      <aside id="tv-manage-notice" class="tv-manage-notice" role="status">Editing stations is easier from a phone or computer. Open this page there to make changes.</aside>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <section id="general" class="general-intro panel" aria-labelledby="general-heading">
+        <p class="eyebrow">General</p><h2 id="general-heading">MyMusics settings</h2><p>Configure the Jellyfin connection and check host audio output. Radio and Music settings are listed separately.</p>
+      </section>
+      <section id="jellyfin-settings" class="general-settings panel" aria-labelledby="jellyfin-heading">
+        <header class="general-settings-heading"><div><p class="eyebrow">Jellyfin / YouTube</p><h2 id="jellyfin-heading">API connections</h2><p>Configure the Jellyfin library and YouTube search from this server.</p></div><span id="jellyfin-config-badge" class="general-config-badge" role="status">Checking</span></header>
+        <form id="jellyfin-settings-form" class="general-settings-form">
+          <label for="jellyfin-url">Jellyfin server URL</label>
+          <input id="jellyfin-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="http://127.0.0.1:8096" maxlength="500" required>
+          <p class="form-hint">Use the address reachable from UbuntuMedia. If Jellyfin runs on the same machine with Docker port 8096 published, use <code>http://127.0.0.1:8096</code>. You can paste the Jellyfin web address; `/web/#/login` will be removed.</p>
+          <label for="jellyfin-api-key">Jellyfin API key</label>
+          <input id="jellyfin-api-key" name="apiKey" type="password" autocomplete="new-password" placeholder="Leave blank to keep the saved key" maxlength="512">
+          <p class="form-hint">Create a key in Jellyfin under Dashboard → API Keys. The saved key is stored on the MyMusics server and is never sent back to this page. Use this form only on a trusted network; MyMusics currently uses HTTP.</p>
+          <label for="jellyfin-user-id">Jellyfin user ID <span>(optional)</span></label>
+          <input id="jellyfin-user-id" name="userId" type="text" autocomplete="off" maxlength="200" placeholder="Use the first enabled user">
+          <div class="general-settings-actions"><button class="save-button" type="submit">Save settings</button><button id="jellyfin-test" class="text-button" type="button">Test connection</button></div>
+          <p id="jellyfin-settings-status" class="form-hint" role="status" aria-live="polite">Loading Jellyfin settings…</p>
+        </form>
+        <header class="general-settings-subheading"><div><p class="eyebrow">YouTube</p><h3>YouTube Data API v3</h3><p>Needed for video search, playlist search, and playlist details. Direct video playback does not require this key.</p></div><span id="youtube-config-badge" class="general-config-badge" role="status">Checking</span></header>
+        <form id="youtube-settings-form" class="general-settings-form">
+          <label for="youtube-api-key">YouTube API key</label>
+          <input id="youtube-api-key" name="apiKey" type="password" autocomplete="new-password" placeholder="Leave blank to keep the current key" maxlength="512">
+          <p class="form-hint">Create a key in Google Cloud with YouTube Data API v3 enabled. The key is stored on this MyMusics server and never sent back to the page. A key from the environment remains supported.</p>
+          <div class="general-settings-actions"><button class="save-button" type="submit">Save YouTube key</button><button id="youtube-test" class="text-button" type="button" disabled>Test key</button><button id="youtube-clear" class="text-button" type="button" hidden>Remove saved key</button></div>
+          <p id="youtube-settings-status" class="form-hint" role="status" aria-live="polite">Loading YouTube settings…</p>
+        </form>
+      </section>
+      <section id="host-audio-test" class="general-settings panel" aria-labelledby="host-audio-test-heading">
+        <header class="general-settings-heading"><div><p class="eyebrow">Host audio</p><h2 id="host-audio-test-heading">Test audio output</h2><p>Test an output detected by MPV, then confirm it as the host output for Radio and Music.</p></div></header>
+        <section class="general-mpv-settings" aria-labelledby="mpv-heading">
+          <header><p class="eyebrow">Host audio</p><h3 id="mpv-heading">MPV on this host</h3><p>MPV handles host audio; yt-dlp lets MPV resolve YouTube videos. MyMusics installs both from the Ubuntu package repositories.</p></header>
+          <div class="general-settings-actions"><button id="check-mpv" class="text-button" type="button">Check host audio tools</button><button id="install-mpv" class="save-button" type="button" disabled>Install or repair MPV and yt-dlp</button></div>
+          <p id="mpv-install-status" class="form-hint" role="status" aria-live="polite">Checking MPV on the host…</p>
+        </section>
+        <div class="host-audio-test-controls"><label for="host-audio-device">Output device</label><select id="host-audio-device" disabled><option>Checking MPV…</option></select><button id="host-audio-test-button" class="save-button" type="button" disabled>Play test tone</button><button id="host-audio-use-device-button" class="text-button" type="button" hidden disabled>I heard it; use this output</button></div>
+        <p id="host-audio-test-status" class="form-hint" role="status" aria-live="polite">Checking host audio devices…</p>
+      </section>
+      <section id="browser-info" class="browser-info-panel panel" aria-labelledby="browser-info-heading">
+        <header class="general-settings-heading"><div><p class="eyebrow">This device</p><h2 id="browser-info-heading">Browser information</h2><p>Details reported by this browser. Private browsing, device policies, and browser privacy settings can hide some values.</p></div></header>
+        <div class="browser-emulation-row">
+          <div><h3>Silk layout preview</h3><p>Simulate the MyMusics TV layout on this laptop. This does not change the browser or its reported capabilities.</p></div>
+          <label class="browser-silk-switch"><input id="silk-emulation" type="checkbox"><span aria-hidden="true"></span><strong>Emulate Silk</strong></label>
+        </div>
+        <p id="browser-info-status" class="form-hint" role="status" aria-live="polite">Reading browser information…</p>
+        <nav id="browser-preview-links" class="browser-preview-links" aria-label="Silk layout previews" hidden><a class="text-button" href="/">Preview Radio</a><a class="text-button" href="/music.html">Preview Music</a></nav>
+        <div class="browser-info-table-wrap"><dl id="browser-details" class="browser-details" aria-label="Browser details"><dt>Loading</dt><dd>Reading information available to this page…</dd></dl></div>
+        <button id="browser-info-refresh" class="text-button" type="button">Refresh browser information</button>
+      </section>
+      <section id="stations" class="manage-workspace" aria-label="Stations and genres">
+        <aside class="genre-master panel" aria-labelledby="genre-heading">
+          <div class="panel-heading"><div><p class="eyebrow">Catalog</p><h2 id="genre-heading">Genres</h2></div><span id="genre-count" class="count"></span></div>
+          <nav id="manage-genres" class="manage-genres" aria-label="Genres"></nav>
+          <form id="new-genre-form" class="new-genre-form"><label for="new-genre">Add genre</label><div class="inline-form"><input id="new-genre" name="name" placeholder="Genre name" maxlength="40" required><button type="submit" class="icon-button" aria-label="Add genre">+</button></div></form>
+        </aside>
+        <section id="genre-detail" class="genre-detail panel" aria-live="polite">
+          <header class="genre-detail-heading"><div><p class="eyebrow">Selected genre</p><h2 id="stations-heading">Choose a genre</h2></div><span id="station-count" class="count" role="status" aria-live="polite"></span></header>
+          <details id="all-stations-cleanup" class="all-stations-cleanup">
+            <summary>Temporary tool: show and remove stations across all genres</summary>
+            <p>Search every genre and remove duplicate or unwanted stations.</p>
+            <label for="all-stations-filter">Filter stations</label><input id="all-stations-filter" type="search" placeholder="Station name, genre, or stream URL">
+            <p id="all-stations-status" role="status" aria-live="polite"></p>
+            <div id="all-stations-list" class="all-stations-list"></div>
+          </details>
+          <form id="rename-form" class="rename-form" hidden><label for="rename-genre">Rename genre</label><div class="inline-form"><input id="rename-genre" name="name" maxlength="40" required><button type="submit" class="small-button">Save name</button></div></form>
+          <div id="managed-station-filter-wrap" class="managed-station-filter"><label for="managed-station-filter">Filter this genre</label><input id="managed-station-filter" type="search" placeholder="Search station name" autocomplete="off" aria-controls="station-list"></div>
+          <div id="station-list" class="managed-stations"></div>
+          <section class="station-tools" aria-labelledby="station-tools-heading">
+            <div class="panel-heading"><div><p class="eyebrow">New stream</p><h3 id="station-tools-heading">Add a station</h3></div><span id="add-station-genre" class="selected-genre-label"></span></div>
+            <button id="add-station" class="save-button" type="button">New station</button>
+            <section class="station-logo-batch" aria-label="Temporary station logo import">
+              <p>Temporary tool: search for station logos and copy them into MyMusics.</p>
+              <label><input id="replace-station-logos" type="checkbox"> Include stations that already have a logo</label>
+              <div><button id="fetch-station-logos" class="text-button" type="button">Fetch missing logos</button><button id="cancel-station-logo-batch" class="text-button" type="button" hidden>Stop</button></div>
+              <progress id="station-logo-batch-progress" max="1" value="0" hidden aria-label="Station logo import progress"></progress>
+              <p id="station-logo-batch-status" role="status" aria-live="polite"></p>
+              <ul id="station-logo-batch-failures" aria-label="Stations without an imported logo"></ul>
+            </section>
+            <dialog closedby="any" id="station-dialog" class="station-dialog" aria-labelledby="add-station-heading">
+              <header class="station-dialog-heading"><h2 id="add-station-heading">Add a station</h2><button id="close-station-dialog" class="text-button" type="button" aria-label="Close station editor">Close</button></header>
+              <p id="station-form-error" class="station-form-error" role="alert" hidden></p>
+            <form id="station-form" class="station-form">
+              <input id="station-index" type="hidden">
+              <label for="station-name">Station name</label><input id="station-name" name="name" maxlength="100" placeholder="e.g. Radio Example" required>
+              <div class="station-genre-field"><label id="station-genre-label" for="station-genre">Genre</label><select id="station-genre" name="genre" required></select></div>
+              <label for="station-url">Stream URL</label><input id="station-url" name="url" type="text" inputmode="url" autocapitalize="none" placeholder="radio.example/live.mp3" required>
+              <details id="stream-finder" class="stream-finder"><summary>Search and preview streams</summary><p class="form-hint">Search by station name, country code, or both. Preview a candidate before adding it.</p><label for="stream-search-country">Country code (optional)</label><input id="stream-search-country" type="text" maxlength="2" placeholder="NL, US, GB, ES" autocapitalize="characters" spellcheck="false"><label for="stream-search-name">Station name</label><div class="stream-search-controls"><input id="stream-search-name" type="search" maxlength="80" placeholder="e.g. Radio Example"><button id="stream-search-button" class="small-button" type="button">Search</button></div><p id="stream-search-status" class="form-hint" role="status" aria-live="polite"></p><audio id="stream-preview" controls preload="none" aria-label="Preview selected stream" hidden></audio><div id="stream-search-results" class="stream-search-results" aria-live="polite"></div></details>
+              <label for="station-website">Station website (optional)</label><input id="station-website" name="website" type="text" inputmode="url" autocapitalize="none" placeholder="https://radio.example">
+              <label for="station-type">Stream type</label><select id="station-type" name="type"><option value="mp3">MP3 / audio stream</option><option value="hls">HLS (.m3u8)</option></select>
+              <label for="speech-volume-percent">Speech / ad volume (%)</label><input id="speech-volume-percent" name="speechVolumePercent" type="number" min="0" max="100" step="1" value="30" required><p class="form-hint">Volume used while speech or ads are detected.</p>
+              <label for="speech-release-delay">Volume recovery delay (seconds)</label><input id="speech-release-delay" name="speechReleaseDelaySeconds" type="number" min="0" max="60" step="1" value="3" required aria-describedby="speech-release-delay-hint"><p id="speech-release-delay-hint" class="form-hint">Wait after speech ends before restoring volume. Default: 3 seconds.</p>
+              <label for="station-image">Station logo</label><div class="station-image-field"><img id="station-image-preview" alt="" hidden><input id="station-image" type="file" accept="image/png,image/jpeg,image/webp"><button id="remove-station-image" class="text-button" type="button" hidden>Remove logo</button></div>
+              <div class="station-logo-lookup"><label for="station-logo-url">Logo image URL</label><input id="station-logo-url" type="url" inputmode="url" autocapitalize="none" placeholder="https://radio.example/logo.png"><div><button id="find-station-logo" class="text-button" type="button">Find logo automatically</button><button id="use-station-logo-url" class="text-button" type="button">Use image URL</button></div><p id="station-logo-status" class="form-hint" role="status">Find a logo automatically using the station name and stream URL.</p></div>
+              <p class="form-hint">Logos are optimized and copied to this MyMusics server.</p>
+              <div class="station-form-actions"><button id="cancel-edit" class="text-button" type="button" hidden>Cancel edit</button><button class="save-button" type="submit">Add station</button></div>
+              <p class="form-hint">HTTPS is assumed when no protocol is entered. HLS URLs must end in .m3u8.</p>
+            </form>
+            </dialog>
+          </section>
+          <details class="danger-zone"><summary>Danger zone</summary><p id="genre-delete-hint">Deleting a genre also removes all stations in it.</p><button id="delete-genre" class="delete-genre-button" type="button" disabled>Delete genre</button></details>
+          <section class="discover-tools" aria-labelledby="discover-heading"><div class="panel-heading"><div><p class="eyebrow">Directory</p><h3 id="discover-heading">Find stations by country and music</h3></div></div><form id="station-search-form" class="station-search-form"><label>Country code (optional)<input name="countrycode" maxlength="2" placeholder="NL, US, GB, ES"></label><label>Music style, tag, or station name<input name="tag" maxlength="80" placeholder="rock, golden oldies, or a station name"></label><button type="submit" class="save-button">Search directory</button></form><div id="station-search-results" class="station-search-results" aria-live="polite"></div></section>
+        </section>
+      </section>
+      <section id="playlists" class="playlist-management panel" aria-labelledby="playlist-heading">
+        <header class="playlist-management-heading"><div><p class="eyebrow">Local music</p><h2 id="playlist-heading">Playlists</h2><p>Manage saved playlists separately from the temporary playback queue.</p></div></header>
+        <form id="playlist-create-form" class="station-filter"><div class="playlist-create-row"><input id="playlist-name" maxlength="60" placeholder="New playlist" autocomplete="off" required><button class="station-edit-button" type="submit">Create playlist</button></div></form>
+        <p id="playlist-status" class="lookup-status" role="status" aria-live="polite"></p>
+        <div id="playlist-list" class="station-list"></div>
+        <div id="playlist-tracks" class="playlist-tracks" hidden></div>
+      </section>
+      <section id="video-playlists" class="video-playlist-management panel" aria-labelledby="video-playlist-heading">
+        <header class="playlist-management-heading"><div><p class="eyebrow">YouTube videos</p><h2 id="video-playlist-heading">Video playlists</h2><p>Create, edit, preview and move YouTube tracks</p></div><a class="station-edit-button" href="/youtube.html">Find videos</a></header>
+        <form id="video-playlist-create-form" class="station-filter"><div class="playlist-create-row"><input id="video-playlist-name" maxlength="100" placeholder="New video playlist" autocomplete="off" required><button class="station-edit-button" type="submit">Create playlist</button></div></form>
+        <label class="video-playlist-picker-label" for="video-playlist-picker">Manage playlist</label><select id="video-playlist-picker"><option value="">Loading playlists…</option></select>
+        <div class="video-playlist-import">
+          <label for="video-playlist-import-input">Import YouTube video IDs or URLs</label>
+          <textarea id="video-playlist-import-input" rows="5" placeholder="Paste video IDs or YouTube URLs, one per line"></textarea>
+          <p class="form-hint">Imports individual YouTube and Vevo videos only. Chrome bookmarks may omit artist details; playlist bookmarks need video-list JSON.</p>
+          <label class="video-playlist-file-label" for="video-playlist-import-file">Or load a Chrome HTML, JSON, text, or CSV bookmarks file from this device</label>
+          <input id="video-playlist-import-file" type="file" accept=".html,.htm,.json,.txt,.csv,text/html,application/json,text/plain,text/csv">
+          <button id="video-playlist-preview-button" class="station-edit-button" type="button">Preview videos</button>
+          <section id="video-playlist-preview" class="video-playlist-preview" aria-label="Videos to import" hidden>
+            <div class="video-playlist-preview-actions"><strong id="video-playlist-preview-count" role="status" aria-live="polite"></strong><div><button id="video-playlist-select-all" class="text-button" type="button">Select all</button><button id="video-playlist-select-none" class="text-button" type="button">Deselect all</button></div></div>
+            <div id="video-playlist-preview-list" class="video-playlist-preview-list"></div>
+            <button id="video-playlist-import-submit" class="station-edit-button" type="button" hidden>Inlezen</button>
+          </section>
+        </div>
+        <p id="video-playlist-status" class="lookup-status" role="status" aria-live="polite"></p>
+        <div id="video-playlist-list" class="station-list"></div>
+        <div id="video-playlist-tracks" class="playlist-tracks" hidden></div>
+      </section>
+      <section id="media-management" class="media-management panel" aria-labelledby="media-management-heading">
+        <header class="playlist-management-heading"><div><p class="eyebrow">Jellyfin library</p><h2 id="media-management-heading">Media management</h2><p>Find tracks with matching title, artist, and duration. Review each file location and choose which copy to keep.</p></div></header>
+        <p class="media-delete-warning">Deleting a duplicate removes its file from disk and its item from Jellyfin.</p>
+        <button id="media-duplicate-scan" class="station-edit-button" type="button">Scan for duplicate tracks</button>
+        <div class="media-bulk-actions"><button id="media-delete-selected" class="delete-genre-button" type="button" disabled>Delete selected copies</button><p id="media-delete-selection-status" role="status" aria-live="polite">Select copies to delete. At least one located copy must remain in every group.</p></div>
+        <p id="media-duplicate-status" class="lookup-status" role="status" aria-live="polite">Scan the Jellyfin library to find matching tracks.</p>
+        <div id="media-duplicate-list" class="media-duplicate-list"></div>
+      </section>
+      <section id="music-genres" class="music-genre-management panel" aria-labelledby="music-genre-heading">
+        <header class="playlist-management-heading"><div><p class="eyebrow">Jellyfin library</p><h2 id="music-genre-heading">Music genres</h2><p>Group noisy Jellyfin labels under a clear name. These display corrections stay in MyMusics and do not edit Jellyfin metadata.</p></div></header>
+        <p id="music-genre-status" class="lookup-status" role="status" aria-live="polite">Loading Jellyfin genres…</p>
+        <div id="music-genre-list" class="music-genre-list"></div>
+      </section>
+      <details id="updates" class="about-updates panel"><summary><span><span class="eyebrow">About</span><strong>Version and updates</strong></span></summary><section class="update-card" aria-label="MyMusics version and updates"><div class="update-card-copy"><strong id="app-version">Version check pending</strong><p id="update-message" role="status" aria-live="polite">Checking for updates…</p><details id="update-details" class="update-details" hidden><summary>Technical details</summary><pre id="update-error"></pre></details></div><div class="update-card-actions"><button id="check-update" class="text-button" type="button">Check for updates</button><button id="install-update" class="save-button" type="button" hidden>Install and restart</button></div></section></details>
+      <dialog closedby="any" id="video-move-dialog" class="video-move-dialog" aria-labelledby="video-move-title"><form id="video-move-form"><h2 id="video-move-title">Move video</h2><p id="video-move-description"></p><label for="video-move-target">Destination playlist</label><select id="video-move-target" required><option value="">Select playlist</option></select><div><button id="video-move-cancel" class="text-button" type="button" autofocus>Cancel</button><button class="station-edit-button" type="submit" disabled>Move</button></div></form></dialog>
+      <dialog closedby="any" id="media-delete-dialog" class="media-delete-dialog" aria-labelledby="media-delete-heading"><form id="media-delete-form"><h2 id="media-delete-heading">Delete selected duplicate files?</h2><p id="media-delete-description">The listed files will be deleted from disk and removed from Jellyfin. The unselected copies will stay.</p><p id="media-delete-selected-summary"></p><strong>Files to delete</strong><ul id="media-delete-paths"></ul><strong>Copies to keep</strong><ul id="media-keep-paths"></ul><label for="media-delete-confirm-text">Type DELETE to confirm</label><input id="media-delete-confirm-text" autocomplete="off"><p id="media-delete-confirm-status" role="status" aria-live="polite">Type DELETE exactly to enable Delete files.</p><div><button id="media-delete-cancel" class="text-button" type="button" autofocus>Cancel</button><button id="media-delete-confirm" class="delete-genre-button" type="button" disabled>Delete files</button></div></form></dialog>
+      <dialog closedby="any" id="genre-delete-dialog" class="genre-delete-dialog" aria-labelledby="genre-delete-title"><form id="genre-delete-form"><h2 id="genre-delete-title">Delete genre</h2><p id="genre-delete-description"></p><label for="genre-delete-confirm-name">Type the genre name to confirm</label><input id="genre-delete-confirm-name" autocomplete="off"><div><button id="genre-delete-cancel" class="text-button" type="button" autofocus>Cancel</button><button id="genre-delete-confirm" class="delete-genre-button" type="submit" disabled>Delete genre</button></div></form></dialog>
+    </main>
+  </div>
+  <script defer src="/tv-navigation.js?v=tv-navigation-5"></script>
+  <script type="module" src="/app-meta.js?v=browser-meta-2"></script>
+</body>
+</html>

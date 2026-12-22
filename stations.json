@@ -1,0 +1,87 @@
+{
+  "NL - Rock": [
+    {
+      "name": "Arrow Classic Rock",
+      "url": "https://stream.player.arrow.nl/arrowcr",
+      "type": "mp3",
+      "favorite": true,
+      "speechVolumePercent": 10,
+      "speechReleaseDelaySeconds": 3,
+      "website": "https://www.arrow.nl/",
+      "equalizerPreset": "rock",
+      "image": "/station-images/1cb67e96-02f4-464d-b888-15d594eccc31.webp"
+    },
+    {
+      "name": "40rock",
+      "url": "http://40rockstream.live-streams.nl/live",
+      "type": "mp3",
+      "favorite": true,
+      "speechVolumePercent": 30,
+      "speechReleaseDelaySeconds": 3,
+      "website": "https://www.40rockradio.nl/",
+      "image": "/station-images/30b5abe7-5807-476c-a4a7-62787ed6e812.webp"
+    },
+    {
+      "name": "ISKC Old Men's Rock",
+      "url": "https://443-1.autopo.st/79/OldMenRock",
+      "type": "mp3",
+      "favorite": false,
+      "speechVolumePercent": 30,
+      "speechReleaseDelaySeconds": 3,
+      "website": "https://iskcrocks.com/?page_id=1898"
+    }
+  ],
+  "NL - Christmas": [
+    {
+      "name": "Sky Radio Christmas",
+      "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/SRGSTR08.mp3",
+      "type": "mp3",
+      "favorite": false,
+      "speechVolumePercent": 30,
+      "website": "http://www.skyradio.nl/player/sky-radio-christmas",
+      "image": "/station-images/bf6b1022-13e8-4dd1-b253-081316041a81.webp"
+    }
+  ],
+  "US - Christmas": [
+    {
+      "name": "181.FM - Christmas Classics",
+      "url": "https://listen.181fm.com/181-xtraditional_128k.mp3",
+      "type": "mp3",
+      "favorite": false,
+      "speechVolumePercent": 30,
+      "website": "http://www.181.fm/",
+      "image": "/station-images/a522af64-8b05-48fc-b881-489f1e2723b5.webp"
+    },
+    {
+      "name": "Christmas Lounge | Stupid Potato",
+      "url": "https://stupidpotato.com/christmas-lounge/live",
+      "type": "mp3",
+      "favorite": false,
+      "speechVolumePercent": 30,
+      "website": "https://stupidpotato.com/christmas-lounge/",
+      "image": "/station-images/7630e51d-e51c-47e9-b3d3-62c966a9ed8d.webp"
+    }
+  ],
+  "NL - Country": [
+    {
+      "name": "Jolene Country Radio",
+      "url": "https://22713.live.streamtheworld.com/SERVICE07.mp3",
+      "type": "mp3",
+      "favorite": true,
+      "speechVolumePercent": 30,
+      "website": "https://jolenecountryradio.nl/",
+      "image": "/station-images/580f7736-0361-4dc6-bfd3-1beb6b4e0ef0.webp"
+    }
+  ],
+  "US - Country": [
+    {
+      "name": "Radio Country Live New York",
+      "url": "https://streaming.radiostreamlive.com/radiocountrylive_devices",
+      "type": "mp3",
+      "favorite": false,
+      "speechVolumePercent": 30,
+      "website": "http://www.radiocountrylive.com/",
+      "image": "/station-images/fc181c34-4610-470c-be78-06b49ec2c309.webp"
+    }
+  ]
+}

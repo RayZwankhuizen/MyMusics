@@ -1,0 +1,30 @@
+node_modules/
+data/station-images/
+.ijfw/
+.env
+.env.*
+!.env.example
+music-playlists.json
+jellyfin-settings.json
+
+# Local data and generated files
+*.log
+.DS_Store
+coverage/
+.release-message
+
+# Agent and project process material
+AGENTS.md
+FEATURES.md
+SECURITY-VERIFICATION.md
+codex_ux_brief.md
+ijfw/
+unslop/
+docs/
+
+# Local settings, keys and state
+youtube-settings.json
+host-audio-settings.json
+video-playlists.json
+data/
+*.tmp
